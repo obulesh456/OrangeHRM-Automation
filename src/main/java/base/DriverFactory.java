@@ -27,11 +27,19 @@ public class DriverFactory {
     private static ThreadLocal<WebDriver> driver = new ThreadLocal<>();
 
     /**
-     * Initialize WebDriver based on browser from config
+     * Initialize WebDriver with the browser from config (or -Dbrowser)
      * @return WebDriver instance
      */
     public static WebDriver initializeDriver() {
-        String browser = ConfigReader.getProperty("browser");
+        return initializeDriver(ConfigReader.getProperty("browser"));
+    }
+
+    /**
+     * Initialize WebDriver for the given browser: chrome, firefox or edge
+     * @param browser browser name (from testng.xml @Parameters, -Dbrowser or config)
+     * @return WebDriver instance
+     */
+    public static WebDriver initializeDriver(String browser) {
         boolean headless = Boolean.parseBoolean(ConfigReader.getProperty("headless"));
 
         // NEW: run on Selenium Grid only when -Dgrid=true is given

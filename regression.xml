@@ -4,6 +4,9 @@
      Run: mvn test -DsuiteXmlFile=regression.xml -->
 <suite name="OrangeHRM Regression Suite" verbose="1" parallel="methods" thread-count="3">
 
+    <!-- Browser for this suite (read by BaseTest with @Parameters). -Dbrowser=... overrides it. -->
+    <parameter name="browser" value="chrome"/>
+
     <listeners>
         <listener class-name="listeners.TestListener"/>
         <listener class-name="listeners.RetryTransformer"/>

@@ -6,6 +6,8 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.AfterSuite;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.BeforeSuite;
+import org.testng.annotations.Optional;
+import org.testng.annotations.Parameters;
 import utils.ConfigReader;
 import utils.ExtentReportManager;
 import utils.LoggerUtils;
@@ -30,12 +32,20 @@ public class BaseTest {
         ExtentReportManager.initReport();
     }
 
+    /**
+     * Opens the browser for this test.
+     * Browser choice, first found wins:
+     *   1. -Dbrowser=firefox on the command line
+     *   2. <parameter name="browser" value="..."/> in the TestNG suite XML
+     *   3. browser in config.properties
+     */
     @BeforeMethod(alwaysRun = true)
-    public void setUp(Method method) {
+    @Parameters({"browser"})
+    public void setUp(@Optional("") String browserFromXml, Method method) {
         // test name in every log line of this thread (log4j2 pattern %X{test})
         ThreadContext.put("test", method.getName());
         LoggerUtils.info("Setting up test");
-        WebDriver driver = DriverFactory.initializeDriver();
+        WebDriver driver = DriverFactory.initializeDriver(resolveBrowser(browserFromXml));
         driver.get(ConfigReader.getProperty("url"));
         LoggerUtils.info("Navigated to: " + ConfigReader.getProperty("url"));
     }
@@ -51,6 +61,17 @@ public class BaseTest {
     public void suiteTearDown() {
         LoggerUtils.info("===== Test Suite Completed =====");
         ExtentReportManager.flushReport();
+    }
+
+    private String resolveBrowser(String browserFromXml) {
+        String fromCommandLine = System.getProperty("browser");
+        if (fromCommandLine != null && !fromCommandLine.trim().isEmpty()) {
+            return fromCommandLine.trim();
+        }
+        if (browserFromXml != null && !browserFromXml.trim().isEmpty()) {
+            return browserFromXml.trim();
+        }
+        return ConfigReader.getProperty("browser");
     }
 
     /**
