@@ -1,6 +1,7 @@
 package pages;
 
 import base.BasePage;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
@@ -28,6 +29,7 @@ public class RecruitmentPage extends BasePage {
         super(driver);
     }
 
+    @Step("Check Recruitment page is displayed")
     public boolean isRecruitmentPageDisplayed() {
         return isDisplayed(PAGE_HEADER, "Recruitment header");
     }
@@ -37,16 +39,19 @@ public class RecruitmentPage extends BasePage {
     }
 
     /** Open the Add Candidate form and wait until it has loaded */
+    @Step("Open Add Candidate form")
     public void clickAdd() {
         click(addButton, "Add button");
         waitForVisible(firstNameField);
         waitForFormLoaderToDisappear();
     }
 
+    @Step("Check candidates table is displayed")
     public boolean isCandidatesTableDisplayed() {
         return isDisplayed(candidatesTable, "Candidates table");
     }
 
+    @Step("Check success message is displayed")
     public boolean isSuccessMessageDisplayed() {
         return isDisplayed(successMessage, "Success message");
     }
@@ -56,6 +61,7 @@ public class RecruitmentPage extends BasePage {
      * Waits until the success message is shown.
      * @param dateOfApplication format yyyy-MM-dd
      */
+    @Step("Add candidate {firstName} {lastName}")
     public void addCandidate(String firstName, String middleName, String lastName, String email,
                              String contactNumber, String dateOfApplication) {
         clickAdd();

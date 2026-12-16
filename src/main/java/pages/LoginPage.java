@@ -1,6 +1,9 @@
 package pages;
 
 import base.BasePage;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import utils.LoggerUtils;
@@ -27,7 +30,8 @@ public class LoginPage extends BasePage {
     /**
      * Log in and return the dashboard
      */
-    public DashboardPage login(String username, String password) {
+    @Step("Log in as {username}")
+    public DashboardPage login(String username, @Param(name = "password", mode = Parameter.Mode.MASKED) String password) {
         LoggerUtils.info("Attempting login with username: " + username);
         enterUsername(username);
         enterPassword(password);
@@ -35,30 +39,36 @@ public class LoginPage extends BasePage {
         return new DashboardPage(driver);
     }
 
+    @Step("Enter username {username}")
     public void enterUsername(String username) {
         type(usernameField, username, "Username field");
     }
 
-    public void enterPassword(String password) {
+    @Step("Enter password")
+    public void enterPassword(@Param(name = "password", mode = Parameter.Mode.MASKED) String password) {
         typeSecret(passwordField, password, "Password field");
     }
 
+    @Step("Click Login")
     public void clickLogin() {
         click(loginButton, "Login button");
     }
 
     /** Error shown for wrong credentials, e.g. "Invalid credentials" */
+    @Step("Read login error message")
     public String getErrorMessage() {
         return getText(errorMessage, "Error message");
     }
 
     /** Inline validation messages shown under empty fields, e.g. "Required" */
+    @Step("Read field validation messages")
     public List<String> getFieldErrorMessages() {
         List<String> messages = getTexts(fieldErrorMessages);
         LoggerUtils.info("Field error messages: " + messages);
         return messages;
     }
 
+    @Step("Check login page is displayed")
     public boolean isLoginPageDisplayed() {
         return isDisplayed(loginLogo, "Login logo");
     }
@@ -68,6 +78,7 @@ public class LoginPage extends BasePage {
     }
 
     /** True if username, password, login button and logo are all shown */
+    @Step("Check login page elements are displayed")
     public boolean areLoginPageElementsDisplayed() {
         boolean usernamePresent = isDisplayed(usernameField, "Username field");
         boolean passwordPresent = isDisplayed(passwordField, "Password field");

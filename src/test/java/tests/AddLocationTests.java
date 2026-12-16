@@ -2,22 +2,25 @@ package tests;
 
 import base.BaseTest;
 import base.TestGroups;
+import io.qameta.allure.Description;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import pages.AddLocationPage;
-import utils.ExtentReportManager;
 
 /**
  * Tests for Admin > Organization > Locations (positive cases)
  */
+@Feature("Admin - Locations")
 public class AddLocationTests extends BaseTest {
 
+    @Severity(SeverityLevel.CRITICAL)
+    @Description("Admin opens Add Location, fills valid details, saves and sees the location listed")
     @Test(groups = {TestGroups.SMOKE, TestGroups.REGRESSION},
           description = "Verify Admin can add a new location successfully")
     public void testAddLocation() {
-        ExtentReportManager.createTest("Add Location - Create New Location",
-                "Admin opens Add Location, fills valid details, saves and sees the location listed");
-
         loginAsAdmin();
         AddLocationPage addLocationPage = new AddLocationPage(getDriver());
         addLocationPage.openAddLocationForm();

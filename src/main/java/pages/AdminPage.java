@@ -1,6 +1,9 @@
 package pages;
 
 import base.BasePage;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
@@ -25,6 +28,7 @@ public class AdminPage extends BasePage {
         super(driver);
     }
 
+    @Step("Check Admin page is displayed")
     public boolean isAdminPageDisplayed() {
         return isDisplayed(PAGE_HEADER, "Admin header");
     }
@@ -33,10 +37,12 @@ public class AdminPage extends BasePage {
         return getHeaderText();
     }
 
+    @Step("Click Add")
     public void clickAdd() {
         click(addButton, "Add button");
     }
 
+    @Step("Check user list is displayed")
     public boolean isUserTableDisplayed() {
         return isDisplayed(userTable, "User table");
     }
@@ -47,8 +53,9 @@ public class AdminPage extends BasePage {
      * @param employeeNameHint   text to type in Employee Name; the first suggestion is picked
      * @param status             "Enabled" or "Disabled"
      */
+    @Step("Add system user {username} with role {role}")
     public void addSystemUser(String role, String employeeNameHint, String status,
-                              String username, String password) {
+                              String username, @Param(name = "password", mode = Parameter.Mode.MASKED) String password) {
         clickAdd();
         // wait for the Add User form (the user list page has the same dropdown locators)
         waitForUrlContains("saveSystemUser");

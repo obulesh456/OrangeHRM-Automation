@@ -1,119 +1,120 @@
 package listeners;
 
 import base.DriverFactory;
-import com.aventstack.extentreports.Status;
 import io.qameta.allure.Allure;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException;
 import org.testng.ITestContext;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
-import utils.ExtentReportManager;
+import utils.ConfigReader;
 import utils.LoggerUtils;
 import utils.ScreenshotUtils;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Properties;
 
 /**
- * TestNG Listener for handling test events and reporting
+ * TestNG listener for logging and reporting.
+ *
+ * Report entries are created here and by Allure's own TestNG listener
+ * (allure-testng), so test methods contain no reporting code:
+ *  - every test becomes an Allure test case automatically
+ *  - on failure this listener attaches a screenshot to the Allure test case
+ *    and saves a copy in screenshots/
+ *  - at the start it writes environment info (env, url, browser) for the Allure report
  */
 public class TestListener implements ITestListener {
 
+    private static final String ALLURE_RESULTS_DIR = "target/allure-results";
+
+    @Override
+    public void onStart(ITestContext context) {
+        LoggerUtils.info("Test Suite Started: " + context.getName());
+        writeAllureEnvironment(context);
+    }
+
     @Override
     public void onTestStart(ITestResult result) {
-        LoggerUtils.info("========================================");
         LoggerUtils.info("Test Started: " + result.getMethod().getMethodName());
-        LoggerUtils.info("========================================");
     }
 
     @Override
     public void onTestSuccess(ITestResult result) {
         LoggerUtils.info("Test PASSED: " + result.getMethod().getMethodName());
-
-        if (ExtentReportManager.getTest() != null) {
-            ExtentReportManager.getTest().log(Status.PASS,
-                    "Test PASSED: " + result.getMethod().getMethodName());
-        }
     }
 
     @Override
     public void onTestFailure(ITestResult result) {
-        LoggerUtils.error("Test FAILED: " + result.getMethod().getMethodName());
-        LoggerUtils.error("Reason: " + result.getThrowable().getMessage());
+        String testName = result.getMethod().getMethodName();
+        LoggerUtils.error("Test FAILED: " + testName, result.getThrowable());
 
-        // Capture screenshot on failure
-        if (DriverFactory.getDriver() != null) {
-
-            // NEW: attach screenshot to the Allure report
-            attachScreenshotToAllure(result.getMethod().getMethodName());
-
-            String screenshotPath = ScreenshotUtils.captureScreenshot(
-                    DriverFactory.getDriver(),
-                    result.getMethod().getMethodName()
-            );
-
-            if (ExtentReportManager.getTest() != null) {
-                ExtentReportManager.getTest().log(Status.FAIL,
-                        "Test FAILED: " + result.getMethod().getMethodName());
-                ExtentReportManager.getTest().log(Status.FAIL,
-                        "Reason: " + result.getThrowable().getMessage());
-
-                if (screenshotPath != null) {
-                    try {
-                        ExtentReportManager.getTest().addScreenCaptureFromPath(screenshotPath);
-                    } catch (Exception e) {
-                        LoggerUtils.error("Failed to attach screenshot to report: " + e.getMessage());
-                    }
-                }
-            }
+        WebDriver driver = DriverFactory.getDriver();
+        if (driver == null) {
+            LoggerUtils.warn("No browser for " + testName + ", so no screenshot");
+            return;
         }
+        attachScreenshotToAllure(driver, testName);
+        ScreenshotUtils.captureScreenshot(driver, testName);
     }
 
     @Override
     public void onTestSkipped(ITestResult result) {
-        LoggerUtils.warn("Test SKIPPED: " + result.getMethod().getMethodName());
-
-        if (ExtentReportManager.getTest() != null) {
-            ExtentReportManager.getTest().log(Status.SKIP,
-                    "Test SKIPPED: " + result.getMethod().getMethodName());
-        }
-    }
-
-    @Override
-    public void onStart(ITestContext context) {
-        LoggerUtils.info("========================================");
-        LoggerUtils.info("Test Suite Started: " + context.getName());
-        LoggerUtils.info("========================================");
+        // A test that will be retried is reported as skipped first
+        LoggerUtils.warn("Test SKIPPED: " + result.getMethod().getMethodName()
+                + (result.getThrowable() == null ? "" : " - " + result.getThrowable().getMessage()));
     }
 
     @Override
     public void onFinish(ITestContext context) {
-        LoggerUtils.info("========================================");
-        LoggerUtils.info("Test Suite Finished: " + context.getName());
-        LoggerUtils.info("Total Tests: " + context.getAllTestMethods().length);
-        LoggerUtils.info("Passed: " + context.getPassedTests().size());
-        LoggerUtils.info("Failed: " + context.getFailedTests().size());
-        LoggerUtils.info("Skipped: " + context.getSkippedTests().size());
-        LoggerUtils.info("========================================");
+        LoggerUtils.info("Test Suite Finished: " + context.getName()
+                + " | Passed: " + context.getPassedTests().size()
+                + " | Failed: " + context.getFailedTests().size()
+                + " | Skipped: " + context.getSkippedTests().size());
+    }
 
-        ExtentReportManager.removeTest();
+    private void attachScreenshotToAllure(WebDriver driver, String testName) {
+        try {
+            byte[] screenshot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
+            Allure.addAttachment("Screenshot on failure - " + testName, "image/png",
+                    new ByteArrayInputStream(screenshot), "png");
+        } catch (WebDriverException e) {
+            // the browser may already be gone; the test failure itself is still reported
+            LoggerUtils.error("Could not take screenshot for Allure: " + e.getMessage(), e);
+        }
     }
 
     /**
-     * NEW: Take a screenshot and add it to the Allure report
-     * @param testName name of the failed test
+     * Allure shows target/allure-results/environment.properties on the report overview
      */
-    private void attachScreenshotToAllure(String testName) {
+    private void writeAllureEnvironment(ITestContext context) {
+        Properties env = new Properties();
+        env.setProperty("Environment", ConfigReader.getEnvironment());
+        env.setProperty("URL", ConfigReader.getProperty("url"));
+        String browser = System.getProperty("browser",
+                context.getCurrentXmlTest().getParameter("browser") != null
+                        ? context.getCurrentXmlTest().getParameter("browser")
+                        : ConfigReader.getProperty("browser"));
+        env.setProperty("Browser", browser);
+        env.setProperty("Headless", ConfigReader.getProperty("headless"));
+        env.setProperty("Java", System.getProperty("java.version"));
+        env.setProperty("OS", System.getProperty("os.name"));
+
+        Path dir = Paths.get(ALLURE_RESULTS_DIR);
         try {
-            byte[] screenshot = ((TakesScreenshot) DriverFactory.getDriver())
-                    .getScreenshotAs(OutputType.BYTES);
-            Allure.addAttachment(
-                    "Screenshot on failure - " + testName,
-                    "image/png",
-                    new ByteArrayInputStream(screenshot),
-                    "png");
-        } catch (Exception e) {
-            LoggerUtils.error("Failed to attach screenshot to Allure: " + e.getMessage());
+            Files.createDirectories(dir);
+            try (OutputStream out = Files.newOutputStream(dir.resolve("environment.properties"))) {
+                env.store(out, "Allure environment");
+            }
+        } catch (IOException e) {
+            LoggerUtils.error("Could not write Allure environment.properties: " + e.getMessage(), e);
         }
     }
 }

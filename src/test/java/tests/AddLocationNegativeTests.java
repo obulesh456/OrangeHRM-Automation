@@ -2,15 +2,19 @@ package tests;
 
 import base.BaseTest;
 import base.TestGroups;
+import io.qameta.allure.Description;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import pages.AddLocationPage;
-import utils.ExtentReportManager;
 
 /**
  * Tests for Admin > Organization > Locations (validation / negative cases)
  */
+@Feature("Admin - Locations")
 public class AddLocationNegativeTests extends BaseTest {
 
     private AddLocationPage openAddLocationForm() {
@@ -20,12 +24,11 @@ public class AddLocationNegativeTests extends BaseTest {
         return addLocationPage;
     }
 
+    @Severity(SeverityLevel.CRITICAL)
+    @Description("Required error for Name and Country when Save is clicked empty")
     @Test(groups = {TestGroups.SMOKE, TestGroups.REGRESSION}, priority = 1,
           description = "Verify Required validation when Name and Country are empty")
     public void testEmptyRequiredFields() {
-        ExtentReportManager.createTest("Add Location Negative - Empty Required Fields",
-                "Required error for Name and Country when Save is clicked empty");
-
         AddLocationPage addLocationPage = openAddLocationForm();
         addLocationPage.clickSave();
 
@@ -33,12 +36,11 @@ public class AddLocationNegativeTests extends BaseTest {
         Assert.assertEquals(addLocationPage.getFieldErrorMessage("Country"), "Required", "Country required error mismatch");
     }
 
+    @Severity(SeverityLevel.NORMAL)
+    @Description("Error message for an already existing location name")
     @Test(groups = {TestGroups.REGRESSION}, priority = 2,
           description = "Verify error when duplicate location name is entered")
     public void testDuplicateLocationName() {
-        ExtentReportManager.createTest("Add Location Negative - Duplicate Name",
-                "Error message for an already existing location name");
-
         AddLocationPage addLocationPage = openAddLocationForm();
         addLocationPage.enterName("Texas R&D");
         addLocationPage.selectCountry("United States");
@@ -55,12 +57,11 @@ public class AddLocationNegativeTests extends BaseTest {
         };
     }
 
+    @Severity(SeverityLevel.NORMAL)
+    @Description("Verify invalid format error for Phone and Fax")
     @Test(groups = {TestGroups.REGRESSION}, priority = 3, dataProvider = "invalidPhoneFaxData",
           description = "Verify invalid format error for Phone and Fax")
     public void testInvalidPhoneAndFax(String fieldLabel, String invalidValue) {
-        ExtentReportManager.createTest("Add Location Negative - Invalid " + fieldLabel,
-                "Format validation on the " + fieldLabel + " field");
-
         AddLocationPage addLocationPage = openAddLocationForm();
         addLocationPage.enterName("Hyderabad Test " + fieldLabel);
         addLocationPage.selectCountry("India");
@@ -87,12 +88,11 @@ public class AddLocationNegativeTests extends BaseTest {
         };
     }
 
+    @Severity(SeverityLevel.NORMAL)
+    @Description("Verify max length validation across Add Location fields")
     @Test(groups = {TestGroups.REGRESSION}, priority = 4, dataProvider = "maxLengthData",
           description = "Verify max length validation across Add Location fields")
     public void testMaxLengthFields(String fieldLabel, String overLimitText, String expectedError) {
-        ExtentReportManager.createTest("Add Location Negative - Max Length (" + fieldLabel + ")",
-                "Character limit error for " + fieldLabel);
-
         AddLocationPage addLocationPage = openAddLocationForm();
         addLocationPage.enterName("Hyderabad Valid Base");
         addLocationPage.selectCountry("India");

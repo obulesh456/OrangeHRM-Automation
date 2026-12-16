@@ -1,6 +1,7 @@
 package pages;
 
 import base.BasePage;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
@@ -46,6 +47,7 @@ public class AddLocationPage extends BasePage {
 
     // ---------- navigation ----------
 
+    @Step("Open Add Location form")
     public void openAddLocationForm() {
         click(adminMenu, "Admin menu");
         openOrganizationMenu();
@@ -72,6 +74,7 @@ public class AddLocationPage extends BasePage {
      * Pick a country in the long Country list. Scrolls to the option and
      * checks the dropdown shows the chosen country afterwards.
      */
+    @Step("Select country {countryName}")
     public void selectCountry(String countryName) {
         click(countryDropdown, "Country dropdown");
         wait.until(d -> {
@@ -104,42 +107,52 @@ public class AddLocationPage extends BasePage {
         LoggerUtils.info("Selected country: " + countryName);
     }
 
+    @Step("Enter location name")
     public void enterName(String name) {
         type(nameInput, name, "Name field");
     }
 
+    @Step("Enter city")
     public void enterCity(String city) {
         type(cityInput, city, "City field");
     }
 
+    @Step("Enter state/province")
     public void enterState(String state) {
         type(stateInput, state, "State/Province field");
     }
 
+    @Step("Enter zip/postal code")
     public void enterZip(String zip) {
         type(zipInput, zip, "Zip/Postal Code field");
     }
 
+    @Step("Enter phone {phone}")
     public void enterPhone(String phone) {
         type(phoneInput, phone, "Phone field");
     }
 
+    @Step("Enter fax {fax}")
     public void enterFax(String fax) {
         type(faxInput, fax, "Fax field");
     }
 
+    @Step("Enter address")
     public void enterAddress(String address) {
         type(addressTextarea, address, "Address field");
     }
 
+    @Step("Enter notes")
     public void enterNotes(String notes) {
         type(notesTextarea, notes, "Notes field");
     }
 
+    @Step("Click Save")
     public void clickSave() {
         click(saveButton, "Save button");
     }
 
+    @Step("Add location {name}")
     public void addLocation(String name, String city, String state, String zip,
                             String country, String phone, String fax,
                             String address, String notes) {
@@ -157,20 +170,24 @@ public class AddLocationPage extends BasePage {
 
     // ---------- checks ----------
 
+    @Step("Check success toast is displayed")
     public boolean isSuccessToastDisplayed() {
         return isDisplayed(successToast, "Success toast");
     }
 
+    @Step("Read success toast message")
     public String getSuccessToastMessage() {
         return getText(toastMessageText, "Success toast message");
     }
 
+    @Step("Check location {locationName} is listed")
     public boolean isLocationPresentInPage(String locationName) {
         By locationCell = By.xpath("//div[contains(@class,'oxd-table-body')]//div[normalize-space()='" + locationName + "']");
         return isDisplayed(locationCell, "Location row '" + locationName + "'");
     }
 
     /** Validation message under the field with the given label, e.g. "Required" */
+    @Step("Read validation message for {fieldLabel}")
     public String getFieldErrorMessage(String fieldLabel) {
         By errorLocator = By.xpath("//label[normalize-space(.)='" + fieldLabel + "']/ancestor::div[contains(@class,'oxd-input-group')]//span[contains(@class,'oxd-input-field-error-message')]");
         return wait.until(d -> {

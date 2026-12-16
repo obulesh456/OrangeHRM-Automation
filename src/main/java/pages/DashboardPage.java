@@ -1,6 +1,7 @@
 package pages;
 
 import base.BasePage;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import utils.LoggerUtils;
@@ -23,37 +24,45 @@ public class DashboardPage extends BasePage {
         super(driver);
     }
 
+    @Step("Read dashboard title")
     public String getDashboardTitle() {
         return getHeaderText();
     }
 
+    @Step("Check dashboard is displayed")
     public boolean isDashboardDisplayed() {
         return isDisplayed(PAGE_HEADER, "Dashboard header");
     }
 
+    @Step("Open Admin module")
     public AdminPage navigateToAdmin() {
         click(adminMenu, "Admin menu");
         return new AdminPage(driver);
     }
 
+    @Step("Open PIM module")
     public PIMPage navigateToPIM() {
         click(pimMenu, "PIM menu");
         return new PIMPage(driver);
     }
 
+    @Step("Open Recruitment module")
     public RecruitmentPage navigateToRecruitment() {
         click(recruitmentMenu, "Recruitment menu");
         return new RecruitmentPage(driver);
     }
 
+    @Step("Open Leave module")
     public void navigateToLeave() {
         click(leaveMenu, "Leave menu");
     }
 
+    @Step("Open My Info")
     public void navigateToMyInfo() {
         click(myInfoMenu, "My Info menu");
     }
 
+    @Step("Log out")
     public LoginPage logout() {
         LoggerUtils.info("Logging out");
         click(userDropdown, "User dropdown");
@@ -61,11 +70,13 @@ public class DashboardPage extends BasePage {
         return new LoginPage(driver);
     }
 
+    @Step("Read logged-in user name")
     public String getLoggedInUsername() {
         return getText(userDropdown, "User dropdown");
     }
 
     /** True if the Admin, PIM, Leave, Time and Recruitment menus are all shown */
+    @Step("Check main menu items are displayed")
     public boolean areMainMenusDisplayed() {
         boolean admin = isDisplayed(adminMenu, "Admin menu");
         boolean pim = isDisplayed(pimMenu, "PIM menu");

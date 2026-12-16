@@ -1,6 +1,7 @@
 package pages;
 
 import base.BasePage;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import utils.LoggerUtils;
@@ -25,6 +26,7 @@ public class PIMPage extends BasePage {
         super(driver);
     }
 
+    @Step("Check PIM page is displayed")
     public boolean isPIMPageDisplayed() {
         return isDisplayed(PAGE_HEADER, "PIM header");
     }
@@ -33,10 +35,12 @@ public class PIMPage extends BasePage {
         return getHeaderText();
     }
 
+    @Step("Click Add Employee")
     public void clickAddEmployee() {
         click(addEmployeeButton, "Add Employee button");
     }
 
+    @Step("Add employee {firstName} {lastName}")
     public void addEmployee(String firstName, String middleName, String lastName) {
         LoggerUtils.info("Adding employee: " + firstName + " " + middleName + " " + lastName);
         clickAddEmployee();
@@ -46,6 +50,7 @@ public class PIMPage extends BasePage {
         click(saveButton, "Save button");
     }
 
+    @Step("Search employee {employeeName}")
     public void searchEmployee(String employeeName) {
         LoggerUtils.info("Searching for employee: " + employeeName);
         type(employeeNameSearchField, employeeName, "Employee name search field");

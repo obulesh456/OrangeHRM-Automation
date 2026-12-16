@@ -2,32 +2,36 @@ package tests;
 
 import base.BaseTest;
 import base.TestGroups;
+import io.qameta.allure.Description;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import pages.RecruitmentPage;
-import utils.ExtentReportManager;
 
 /**
  * Tests for Recruitment > Candidates
  */
+@Feature("Recruitment")
 public class RecruitmentTests extends BaseTest {
 
+    @Severity(SeverityLevel.NORMAL)
+    @Description("Admin can open the Recruitment page")
     @Test(groups = {TestGroups.REGRESSION}, priority = 1,
           description = "Verify Recruitment page is accessible")
     public void testRecruitmentPageAccess() {
-        ExtentReportManager.createTest("Recruitment Page Access Test", "Admin can open the Recruitment page");
-
         RecruitmentPage recruitmentPage = loginAsAdmin().navigateToRecruitment();
 
         Assert.assertTrue(recruitmentPage.isRecruitmentPageDisplayed(), "Recruitment page should be displayed");
         Assert.assertEquals(recruitmentPage.getRecruitmentTitle(), "Recruitment", "Recruitment title should match");
     }
 
+    @Severity(SeverityLevel.NORMAL)
+    @Description("Admin can add a new candidate")
     @Test(groups = {TestGroups.REGRESSION}, priority = 2,
           description = "Verify adding a new candidate")
     public void testAddCandidate() {
-        ExtentReportManager.createTest("Add Candidate Test", "Admin can add a new candidate");
-
         RecruitmentPage recruitmentPage = loginAsAdmin().navigateToRecruitment();
 
         long id = System.currentTimeMillis();
@@ -37,11 +41,11 @@ public class RecruitmentTests extends BaseTest {
                 "Success message should be displayed after adding a candidate");
     }
 
+    @Severity(SeverityLevel.NORMAL)
+    @Description("Candidate with only required fields")
     @Test(groups = {TestGroups.REGRESSION}, priority = 3,
           description = "Verify adding a candidate with only the required fields")
     public void testAddCandidateMinimalDetails() {
-        ExtentReportManager.createTest("Add Candidate Minimal Details Test", "Candidate with only required fields");
-
         RecruitmentPage recruitmentPage = loginAsAdmin().navigateToRecruitment();
 
         long id = System.currentTimeMillis();
@@ -51,11 +55,11 @@ public class RecruitmentTests extends BaseTest {
                 "Success message should be displayed after adding a candidate");
     }
 
+    @Severity(SeverityLevel.CRITICAL)
+    @Description("Candidates table is shown")
     @Test(groups = {TestGroups.SMOKE, TestGroups.REGRESSION}, priority = 4,
           description = "Verify candidates table is displayed")
     public void testCandidatesTableDisplay() {
-        ExtentReportManager.createTest("Candidates Table Display Test", "Candidates table is shown");
-
         RecruitmentPage recruitmentPage = loginAsAdmin().navigateToRecruitment();
 
         Assert.assertTrue(recruitmentPage.isCandidatesTableDisplayed(),

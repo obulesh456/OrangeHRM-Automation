@@ -19,12 +19,12 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <selenium.version>4.15.0</selenium.version>
         <testng.version>7.8.0</testng.version>
-        <extentreports.version>5.1.1</extentreports.version>
         <poi.version>5.2.5</poi.version>
         <log4j.version>2.22.0</log4j.version>
         <webdrivermanager.version>5.6.2</webdrivermanager.version>
-        <!-- NEW: Allure version -->
         <allure.version>2.29.1</allure.version>
+        <!-- AspectJ weaver: needed for Allure @Step (runs as a Java agent in Surefire) -->
+        <aspectj.version>1.9.25</aspectj.version>
         <suiteXmlFile>testng.xml</suiteXmlFile>
     </properties>
 
@@ -63,18 +63,17 @@
             <version>${webdrivermanager.version}</version>
         </dependency>
 
-        <!-- Extent Reports -->
-        <dependency>
-            <groupId>com.aventstack</groupId>
-            <artifactId>extentreports</artifactId>
-            <version>${extentreports.version}</version>
-        </dependency>
-
-        <!-- NEW: Allure for TestNG (collects results for the Allure report) -->
+        <!-- Allure for TestNG (the only report: target/allure-results) -->
         <dependency>
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-testng</artifactId>
             <version>${allure.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+            <version>${aspectj.version}</version>
+            <scope>test</scope>
         </dependency>
 
         <!-- Apache POI for Excel -->
@@ -133,17 +132,25 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.2</version>
                 <configuration>
+                    <!-- AspectJ agent makes Allure @Step work; add-opens is needed on Java 16+ -->
+                    <argLine>
+                        -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
+                        --add-opens java.base/java.lang=ALL-UNNAMED
+                    </argLine>
                     <suiteXmlFiles>
                         <suiteXmlFile>${suiteXmlFile}</suiteXmlFile>
                     </suiteXmlFiles>
                 </configuration>
             </plugin>
 
-            <!-- NEW: Allure plugin (turns results into an HTML report) -->
+            <!-- Allure report: mvn allure:serve (open now) or mvn allure:report (target/site/allure-maven-plugin) -->
             <plugin>
                 <groupId>io.qameta.allure</groupId>
                 <artifactId>allure-maven</artifactId>
                 <version>2.12.0</version>
+                <configuration>
+                    <reportVersion>2.29.0</reportVersion>
+                </configuration>
             </plugin>
         </plugins>
     </build>

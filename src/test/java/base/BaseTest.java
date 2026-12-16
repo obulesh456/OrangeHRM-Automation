@@ -11,7 +11,6 @@ import org.testng.annotations.Parameters;
 import pages.DashboardPage;
 import pages.LoginPage;
 import utils.ConfigReader;
-import utils.ExtentReportManager;
 import utils.LoggerUtils;
 
 import java.lang.reflect.Method;
@@ -31,7 +30,6 @@ public class BaseTest {
         LoggerUtils.info("===== Test Suite Started =====");
         ConfigReader.loadProperties();
         LoggerUtils.info("Environment: " + ConfigReader.getEnvironment());
-        ExtentReportManager.initReport();
     }
 
     /**
@@ -62,7 +60,6 @@ public class BaseTest {
     @AfterSuite(alwaysRun = true)
     public void suiteTearDown() {
         LoggerUtils.info("===== Test Suite Completed =====");
-        ExtentReportManager.flushReport();
     }
 
     private String resolveBrowser(String browserFromXml) {
