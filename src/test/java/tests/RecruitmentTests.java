@@ -1,6 +1,7 @@
 package tests;
 
 import base.BaseTest;
+import base.TestGroups;
 import com.aventstack.extentreports.Status;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -15,7 +16,7 @@ import utils.ExtentReportManager;
  */
 public class RecruitmentTests extends BaseTest {
     
-    @Test(priority = 1, description = "Verify Recruitment page is accessible")
+    @Test(groups = {TestGroups.REGRESSION}, priority = 1, description = "Verify Recruitment page is accessible")
     public void testRecruitmentPageAccess() {
         ExtentReportManager.createTest("Recruitment Page Access Test", "Verify user can access Recruitment page");
         
@@ -40,7 +41,7 @@ public class RecruitmentTests extends BaseTest {
         ExtentReportManager.getTest().log(Status.PASS, "Test completed successfully");
     }
     
-    @Test(priority = 2, description = "Verify adding a new candidate")
+    @Test(groups = {TestGroups.REGRESSION}, priority = 2, description = "Verify adding a new candidate")
     public void testAddCandidate() {
         ExtentReportManager.createTest("Add Candidate Test", "Verify admin can add a new candidate");
         
@@ -74,7 +75,7 @@ public class RecruitmentTests extends BaseTest {
         ExtentReportManager.getTest().log(Status.PASS, "Candidate added successfully");
     }
     
-    @Test(priority = 3, description = "Verify adding candidate with minimal details")
+    @Test(groups = {TestGroups.REGRESSION}, priority = 3, description = "Verify adding candidate with minimal details")
     public void testAddCandidateMinimalDetails() {
         ExtentReportManager.createTest("Add Candidate Minimal Details Test", 
             "Verify admin can add candidate with only required fields");
@@ -105,7 +106,7 @@ public class RecruitmentTests extends BaseTest {
         ExtentReportManager.getTest().log(Status.PASS, "Candidate added successfully with minimal details");
     }
     
-    @Test(priority = 4, description = "Verify candidates table is displayed")
+    @Test(groups = {TestGroups.SMOKE, TestGroups.REGRESSION}, priority = 4, description = "Verify candidates table is displayed")
     public void testCandidatesTableDisplay() {
         ExtentReportManager.createTest("Candidates Table Display Test", 
             "Verify candidates table displays on Recruitment page");

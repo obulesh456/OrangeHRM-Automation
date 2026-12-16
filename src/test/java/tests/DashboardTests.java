@@ -1,6 +1,7 @@
 package tests;
 
 import base.BaseTest;
+import base.TestGroups;
 import com.aventstack.extentreports.Status;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
@@ -25,7 +26,7 @@ public class DashboardTests extends BaseTest {
         dashboardPage = loginPage.login(username, password);
     }
     
-    @Test(priority = 1, description = "Verify dashboard is displayed after login")
+    @Test(groups = {TestGroups.SMOKE, TestGroups.REGRESSION}, priority = 1, description = "Verify dashboard is displayed after login")
     public void testDashboardDisplay() {
         ExtentReportManager.createTest("Dashboard Display Test", 
             "Verify dashboard is displayed with all elements");
@@ -39,7 +40,7 @@ public class DashboardTests extends BaseTest {
         ExtentReportManager.getTest().log(Status.PASS, "Dashboard title verified: " + title);
     }
     
-    @Test(priority = 2, description = "Verify all main menu items are present")
+    @Test(groups = {TestGroups.REGRESSION}, priority = 2, description = "Verify all main menu items are present")
     public void testMainMenuItems() {
         ExtentReportManager.createTest("Main Menu Items Test", 
             "Verify all main navigation menu items are present");
@@ -49,7 +50,7 @@ public class DashboardTests extends BaseTest {
         ExtentReportManager.getTest().log(Status.PASS, "All main menu items verified");
     }
     
-    @Test(priority = 3, description = "Verify navigation to Admin module")
+    @Test(groups = {TestGroups.REGRESSION}, priority = 3, description = "Verify navigation to Admin module")
     public void testNavigateToAdmin() {
         ExtentReportManager.createTest("Navigate to Admin Test", 
             "Verify navigation to Admin module");
@@ -61,7 +62,7 @@ public class DashboardTests extends BaseTest {
         ExtentReportManager.getTest().log(Status.PASS, "Successfully navigated to Admin module");
     }
     
-    @Test(priority = 4, description = "Verify navigation to PIM module")
+    @Test(groups = {TestGroups.REGRESSION}, priority = 4, description = "Verify navigation to PIM module")
     public void testNavigateToPIM() {
         ExtentReportManager.createTest("Navigate to PIM Test", 
             "Verify navigation to PIM module");
@@ -72,7 +73,7 @@ public class DashboardTests extends BaseTest {
         ExtentReportManager.getTest().log(Status.PASS, "Successfully navigated to PIM module");
     }
     
-    @Test(priority = 5, description = "Verify user dropdown displays username")
+    @Test(groups = {TestGroups.REGRESSION}, priority = 5, description = "Verify user dropdown displays username")
     public void testUserDropdown() {
         ExtentReportManager.createTest("User Dropdown Test", 
             "Verify user dropdown displays correct username");

@@ -1,6 +1,7 @@
 package tests;
 
 import base.BaseTest;
+import base.TestGroups;
 import com.aventstack.extentreports.Status;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
@@ -29,7 +30,7 @@ public class AddLocationNegativeTest extends BaseTest {
     }
 
     // Case 1: Empty Name & Empty Country (Required validation)
-    @Test(priority = 1, description = "Verify Required validation when Name and Country are empty")
+    @Test(groups = {TestGroups.SMOKE, TestGroups.REGRESSION}, priority = 1, description = "Verify Required validation when Name and Country are empty")
     public void testEmptyRequiredFields() {
         AddLocationPage addLocationPage = loginAndOpenAddLocationForm(
                 "Add Location Negative - Empty Required Fields",
@@ -45,7 +46,7 @@ public class AddLocationNegativeTest extends BaseTest {
     }
 
     // Case 2: Duplicate Location Name
-    @Test(priority = 2, description = "Verify error when duplicate location name is entered")
+    @Test(groups = {TestGroups.REGRESSION}, priority = 2, description = "Verify error when duplicate location name is entered")
     public void testDuplicateLocationName() {
         AddLocationPage addLocationPage = loginAndOpenAddLocationForm(
                 "Add Location Negative - Duplicate Name",
@@ -70,7 +71,7 @@ public class AddLocationNegativeTest extends BaseTest {
         };
     }
 
-    @Test(priority = 3, dataProvider = "invalidPhoneFaxData", description = "Verify invalid format error for Phone and Fax")
+    @Test(groups = {TestGroups.REGRESSION}, priority = 3, dataProvider = "invalidPhoneFaxData", description = "Verify invalid format error for Phone and Fax")
     public void testInvalidPhoneAndFax(String fieldLabel, String invalidValue) {
         AddLocationPage addLocationPage = loginAndOpenAddLocationForm(
                 "Add Location Negative - Invalid " + fieldLabel,
@@ -110,7 +111,7 @@ public class AddLocationNegativeTest extends BaseTest {
         };
     }
 
-    @Test(priority = 4, dataProvider = "maxLengthData", description = "Verify max length validation across Add Location fields")
+    @Test(groups = {TestGroups.REGRESSION}, priority = 4, dataProvider = "maxLengthData", description = "Verify max length validation across Add Location fields")
     public void testMaxLengthFields(String fieldLabel, String overLimitText, String expectedError) {
         AddLocationPage addLocationPage = loginAndOpenAddLocationForm(
                 "Add Location Negative - Max Length (" + fieldLabel + ")",

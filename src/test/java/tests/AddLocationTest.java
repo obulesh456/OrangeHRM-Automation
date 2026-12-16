@@ -1,6 +1,7 @@
 package tests;
 
 import base.BaseTest;
+import base.TestGroups;
 import com.aventstack.extentreports.Status;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -11,7 +12,7 @@ import utils.ExtentReportManager;
 
 public class AddLocationTest extends BaseTest {
 
-    @Test(description = "Verify Admin can add a new location successfully")
+    @Test(groups = {TestGroups.SMOKE, TestGroups.REGRESSION}, description = "Verify Admin can add a new location successfully")
     public void testAddLocation() {
         ExtentReportManager.createTest(
                 "Add Location Positive - Create New Location",

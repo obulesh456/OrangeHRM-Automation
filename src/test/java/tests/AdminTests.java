@@ -1,6 +1,7 @@
 package tests;
 
 import base.BaseTest;
+import base.TestGroups;
 import com.aventstack.extentreports.Status;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -13,7 +14,7 @@ import utils.ExtentReportManager;
 public class AdminTests extends BaseTest {
     private AdminPage adminPage;
 
-    @Test( priority = 1, description = "Verify Admin page is accessable")
+    @Test(groups = {TestGroups.SMOKE, TestGroups.REGRESSION}, priority = 1, description = "Verify Admin page is accessable")
     public void testAdminPageAccess() {
         ExtentReportManager.createTest("Admin Page Access Test", "Verify user can access the admin page ");
         //login first
@@ -40,7 +41,7 @@ public class AdminTests extends BaseTest {
     }
 
 
-    @Test(priority = 2, description = "Verify Adding a new employee user")
+    @Test(groups = {TestGroups.REGRESSION}, priority = 2, description = "Verify Adding a new employee user")
     public void testAddEmployee() {
         ExtentReportManager.createTest("Add employee Test", "Verify admin can add a new employee user ");
         //login first

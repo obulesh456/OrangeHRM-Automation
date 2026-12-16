@@ -7,6 +7,7 @@
     <listeners>
         <listener class-name="listeners.TestListener"/>
         <listener class-name="listeners.RetryTransformer"/>
+        <listener class-name="listeners.GroupsFromCommandLine"/>
     </listeners>
 
     <test name="Add Location Negative Tests">
