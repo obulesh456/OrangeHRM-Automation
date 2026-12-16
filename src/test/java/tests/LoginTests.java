@@ -29,7 +29,7 @@ public class LoginTests extends BaseTest {
         ExtentReportManager.getTest().log(Status.PASS, "Login page displayed successfully");
         
         String username = ConfigReader.getProperty("valid.username");
-        String password = ConfigReader.getProperty("valid.password");
+        String password = ConfigReader.getAdminPassword();
         
         DashboardPage dashboardPage = loginPage.login(username, password);
         ExtentReportManager.getTest().log(Status.INFO, "Entered credentials and clicked login");
@@ -98,7 +98,9 @@ public class LoginTests extends BaseTest {
     public void testLoginWithExcelData(Map<String, String> data) {
         String testCaseId = data.get("TestCaseID");
         String username = data.get("Username");
-        String password = data.get("Password");
+        // Excel holds "${ORANGEHRM_ADMIN_PASSWORD}" for the real password; resolve it here
+        // (not in the data provider) so reports show the placeholder, not the password
+        String password = ConfigReader.resolveSecret(data.get("Password"));
         String expectedResult = data.get("ExpectedResult").trim().toUpperCase();
         String expectedMessage = data.get("ExpectedMessage");
 
@@ -147,7 +149,7 @@ public class LoginTests extends BaseTest {
         LoginPage loginPage = new LoginPage(driver);
         
         String username = ConfigReader.getProperty("valid.username");
-        String password = ConfigReader.getProperty("valid.password");
+        String password = ConfigReader.getAdminPassword();
         
         DashboardPage dashboardPage = loginPage.login(username, password);
         ExtentReportManager.getTest().log(Status.INFO, "Logged in successfully");

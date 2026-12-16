@@ -49,7 +49,7 @@ public class LoginPage extends BasePage {
     public DashboardPage login(String username, String password) {
         LoggerUtils.info("Attempting login with username: " + username);
         type(usernameField, username, "Username field");
-        type(passwordField, password, "Password field");
+        typeSecret(passwordField, password, "Password field");
         click(loginButton, "Login button");
         return new DashboardPage(driver);
     }
@@ -67,7 +67,7 @@ public class LoginPage extends BasePage {
      * @param password
      */
     public void enterPassword(String password) {
-        type(passwordField, password, "Password field");
+        typeSecret(passwordField, password, "Password field");
     }
     
     /**

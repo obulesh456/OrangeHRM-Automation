@@ -138,8 +138,8 @@ public class AdminPage extends BasePage {
         waitForSeconds(1);
         clickByText(status);
         type(usernameField,userName, "Username field");
-        type(passwordField,passWord, "password field");
-        type(confirmPassword,passWord, "Confirm field");
+        typeSecret(passwordField,passWord, "password field");
+        typeSecret(confirmPassword,passWord, "Confirm field");
         click(saveButton, "Save button");
         waitForSeconds(3);
 

@@ -60,6 +60,24 @@ public class BasePage {
         element.sendKeys(text);
         LoggerUtils.info("Typed '" + text + "' into: " + elementName);
     }
+
+    /**
+     * Type a secret (password) into element. The value is masked in the logs.
+     */
+    protected void typeSecret(WebElement element, String text, String elementName) {
+        waitForElementVisible(element);
+        element.clear();
+        element.sendKeys(text);
+        LoggerUtils.info("Typed '" + mask(text) + "' into: " + elementName);
+    }
+
+    /**
+     * Mask a secret for logging: always "********", or "" when the value is empty
+     * (so logs still show when an empty password was typed, without showing its length)
+     */
+    protected static String mask(String secret) {
+        return (secret == null || secret.isEmpty()) ? "" : "********";
+    }
     
     /**
      * Get text from element

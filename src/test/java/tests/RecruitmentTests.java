@@ -22,7 +22,7 @@ public class RecruitmentTests extends BaseTest {
         // Login first
         LoginPage loginPage = new LoginPage(driver);
         String username = ConfigReader.getProperty("valid.username");
-        String password = ConfigReader.getProperty("valid.password");
+        String password = ConfigReader.getAdminPassword();
         
         DashboardPage dashboardPage = loginPage.login(username, password);
         ExtentReportManager.getTest().log(Status.INFO, "Logged in successfully");
@@ -47,7 +47,7 @@ public class RecruitmentTests extends BaseTest {
         // Login first
         LoginPage loginPage = new LoginPage(driver);
         String username = ConfigReader.getProperty("valid.username");
-        String password = ConfigReader.getProperty("valid.password");
+        String password = ConfigReader.getAdminPassword();
         
         DashboardPage dashboardPage = loginPage.login(username, password);
         ExtentReportManager.getTest().log(Status.INFO, "Logged in successfully");
@@ -82,7 +82,7 @@ public class RecruitmentTests extends BaseTest {
         // Login first
         LoginPage loginPage = new LoginPage(driver);
         String username = ConfigReader.getProperty("valid.username");
-        String password = ConfigReader.getProperty("valid.password");
+        String password = ConfigReader.getAdminPassword();
         
         DashboardPage dashboardPage = loginPage.login(username, password);
         ExtentReportManager.getTest().log(Status.INFO, "Logged in successfully");
@@ -113,7 +113,7 @@ public class RecruitmentTests extends BaseTest {
         // Login first
         LoginPage loginPage = new LoginPage(driver);
         String username = ConfigReader.getProperty("valid.username");
-        String password = ConfigReader.getProperty("valid.password");
+        String password = ConfigReader.getAdminPassword();
         
         DashboardPage dashboardPage = loginPage.login(username, password);
         ExtentReportManager.getTest().log(Status.INFO, "Logged in successfully");

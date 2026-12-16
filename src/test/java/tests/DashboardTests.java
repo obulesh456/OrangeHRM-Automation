@@ -21,7 +21,7 @@ public class DashboardTests extends BaseTest {
     public void loginBeforeTest() {
         LoginPage loginPage = new LoginPage(driver);
         String username = ConfigReader.getProperty("valid.username");
-        String password = ConfigReader.getProperty("valid.password");
+        String password = ConfigReader.getAdminPassword();
         dashboardPage = loginPage.login(username, password);
     }
     
