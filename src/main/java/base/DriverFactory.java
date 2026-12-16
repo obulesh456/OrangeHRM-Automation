@@ -16,7 +16,6 @@ import utils.LoggerUtils;
 
 import java.net.MalformedURLException;
 import java.net.URI;
-import java.time.Duration;
 
 /**
  * Factory class for WebDriver initialization
@@ -96,9 +95,8 @@ public class DriverFactory {
                 throw new IllegalArgumentException("Browser not supported: " + browser);
         }
 
-        getDriver().manage().timeouts().implicitlyWait(
-                Duration.ofSeconds(Long.parseLong(ConfigReader.getProperty("timeout")))
-        );
+        // No implicit wait: the framework uses explicit waits only (BasePage).
+        // Mixing implicit and explicit waits gives unpredictable timeouts.
         if (headless) {
             // maximize() has no real screen in headless mode and shrinks the window
             // (about 780px wide), which switches OrangeHRM to its mobile layout

@@ -41,6 +41,56 @@ public class BasePage {
     protected void waitForElementClickable(WebElement element) {
         wait.until(ExpectedConditions.elementToBeClickable(element));
     }
+
+    /**
+     * Wait for an element found by locator to be visible
+     */
+    protected WebElement waitForVisible(By locator) {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+    }
+
+    /**
+     * Wait for the page URL to contain the given text (page navigation finished)
+     */
+    protected void waitForUrlContains(String urlPart) {
+        wait.until(ExpectedConditions.urlContains(urlPart));
+    }
+
+    /**
+     * Wait for OrangeHRM's form loading spinner to go away, so clicks are not blocked by it
+     */
+    protected void waitForFormLoaderToDisappear() {
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(".oxd-form-loader")));
+    }
+
+    /**
+     * Click on element found by locator, once it is clickable
+     */
+    protected void click(By locator, String elementName) {
+        wait.until(ExpectedConditions.elementToBeClickable(locator)).click();
+        LoggerUtils.info("Clicked on: " + elementName);
+    }
+
+    /**
+     * Click the first option of an open autocomplete/dropdown list.
+     * Waits until the list has real results (not the "Searching...." placeholder).
+     */
+    protected void clickFirstListOption() {
+        By firstOption = By.xpath("//div[@role='listbox']//div[@role='option'][1]");
+        WebElement option = wait.until(d -> {
+            try {
+                WebElement el = d.findElement(firstOption);
+                String text = el.getText().trim();
+                return (el.isDisplayed() && !text.isEmpty() && !text.startsWith("Searching")) ? el : null;
+            } catch (org.openqa.selenium.NoSuchElementException
+                     | org.openqa.selenium.StaleElementReferenceException e) {
+                return null;
+            }
+        });
+        String text = option.getText().trim();
+        option.click();
+        LoggerUtils.info("Selected first list option: " + text);
+    }
     
     /**
      * Click on element

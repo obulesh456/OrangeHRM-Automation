@@ -1,20 +1,16 @@
 package pages;
 
+import base.BasePage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
-import java.time.Duration;
 import java.util.List;
 
-public class AddLocationPage {
-
-    private WebDriver driver;
-    private WebDriverWait wait;
+public class AddLocationPage extends BasePage {
 
     // 1. Navigation Locators
     private By adminMenu = By.xpath("//a[.//span[normalize-space()='Admin']]");
@@ -42,8 +38,7 @@ public class AddLocationPage {
 
     // 4. Constructor
     public AddLocationPage(WebDriver driver) {
-        this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(30));
+        super(driver); // uses the shared explicit wait from BasePage (timeout from config)
     }
 
     // 5. Small Helper Methods
@@ -51,6 +46,15 @@ public class AddLocationPage {
         WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
         ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", element);
         return wait.until(ExpectedConditions.elementToBeClickable(locator));
+    }
+
+    private static boolean isVisibleNow(WebDriver d, By locator) {
+        try {
+            List<WebElement> found = d.findElements(locator);
+            return !found.isEmpty() && found.get(0).isDisplayed();
+        } catch (StaleElementReferenceException e) {
+            return false;
+        }
     }
 
     private void clickElement(By locator) {
@@ -63,6 +67,9 @@ public class AddLocationPage {
     }
 
     private void openOrganizationMenu() {
+        // No implicit wait any more: first wait until the top bar has loaded
+        // (either "Organization" or "More" is visible), then decide which to click
+        wait.until(d -> isVisibleNow(d, organizationTab) || isVisibleNow(d, moreTab));
         List<WebElement> directOrg = driver.findElements(organizationTab);
         if (directOrg.isEmpty() || !directOrg.get(0).isDisplayed()) {
             clickElement(moreTab);

@@ -40,13 +40,6 @@ public class LoginTests extends BaseTest {
         String dashboardTitle = dashboardPage.getDashboardTitle();
         Assert.assertEquals(dashboardTitle, "Dashboard", "Dashboard title should match");
         ExtentReportManager.getTest().log(Status.PASS, "Test completed successfully");
-
-        // Pause for 5 seconds to see the browser
-        try {
-            Thread.sleep(5000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
     }
     
     @Test(priority = 2, description = "Verify login with invalid credentials")

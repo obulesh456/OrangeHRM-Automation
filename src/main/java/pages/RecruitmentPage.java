@@ -89,7 +89,9 @@ public class RecruitmentPage extends BasePage {
      */
     public void clickAdd() {
         click(addButton, "Add button");
-        waitForSeconds(2);
+        // wait for the Add Candidate form to load
+        waitForElementVisible(firstNameField);
+        waitForFormLoaderToDisappear();
     }
     
     /**
@@ -105,12 +107,8 @@ public class RecruitmentPage extends BasePage {
      * @return true if success message is displayed
      */
     public boolean isSuccessMessageDisplayed() {
-        try {
-            waitForSeconds(2);
-            return isDisplayed(successMessage, "Success message");
-        } catch (Exception e) {
-            return false;
-        }
+        // isDisplayed already waits for the message (explicit wait)
+        return isDisplayed(successMessage, "Success message");
     }
     
     /**
@@ -124,58 +122,38 @@ public class RecruitmentPage extends BasePage {
      */
     public void addCandidate(String firstName, String middleName, String lastName, String email,
                             String contactNumber, String dateOfApplication) {
+        // clickAdd waits until the form is loaded
         clickAdd();
 
-        // Wait for form to load
-        waitForSeconds(2);
-
-        // Enter First Name
+        // Each type()/click() waits for its element, so no fixed pauses are needed
         type(firstNameField, firstName, "First Name field");
-        waitForSeconds(1);
 
-        // Enter Middle Name
         if (middleName != null && !middleName.isEmpty()) {
             type(middleNameField, middleName, "Middle Name field");
-            waitForSeconds(1);
         }
 
-        // Enter Last Name
         type(lastNameField, lastName, "Last Name field");
-        waitForSeconds(1);
 
         // Select Vacancy (select first option from dropdown)
         click(vacancyDropdown, "Vacancy dropdown");
-        waitForSeconds(2);
         clickFirstDropdownOption();
-        waitForSeconds(1);
 
-        // Enter Email
         type(emailField, email, "Email field");
-        waitForSeconds(1);
 
-        // Enter Contact Number (if provided)
         if (contactNumber != null && !contactNumber.isEmpty()) {
             type(contactNumberField, contactNumber, "Contact Number field");
-            waitForSeconds(1);
         }
 
-        // Enter Date of Application (if provided)
         if (dateOfApplication != null && !dateOfApplication.isEmpty()) {
             type(dateOfApplicationField, dateOfApplication, "Date of Application field");
-            waitForSeconds(1);
         }
 
-        // Scroll to consent checkbox
         scrollToElement(consentCheckbox);
-        waitForSeconds(1);
-
-        // Check consent checkbox
         click(consentCheckbox, "Consent checkbox");
-        waitForSeconds(1);
 
-        // Click Save
         click(saveButton, "Save button");
-        waitForSeconds(5);
+        // wait until the save has finished (success toast shown)
+        waitForElementVisible(successMessage);
     }
 
     /**
@@ -193,18 +171,7 @@ public class RecruitmentPage extends BasePage {
      * Helper method to click first dropdown option
      */
     private void clickFirstDropdownOption() {
-        driver.findElement(org.openqa.selenium.By.xpath("//div[@role='listbox']//div[@role='option'][1]")).click();
-    }
-    
-    /**
-     * Wait for specified seconds
-     */
-    private void waitForSeconds(int seconds) {
-        try {
-            Thread.sleep(seconds * 1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
+        clickFirstListOption();
     }
 
     /**

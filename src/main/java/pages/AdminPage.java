@@ -103,48 +103,34 @@ public class AdminPage extends BasePage {
         return isDisplayed(userTable, "User table");
     }
 
-    private void waitForSeconds(int seconds) {
-        try {
-            Thread.sleep(seconds * 1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-    }
-
     private void clickByText(String text) {
-        driver.findElement(By.xpath("//div[@role='option']//span[text()='" + text + "']")).click();
+        click(By.xpath("//div[@role='option']//span[text()='" + text + "']"), "Option: " + text);
     }
     public  void searchAndSelectEmployee(String text){
         type(employeeName,text,"employee name search filed");
-        waitForSeconds(2);
         clickFirstAutoCompleteOption();
-        waitForSeconds(1);
-
     }
     public void clickFirstAutoCompleteOption(){
-        waitForSeconds(1);
-        driver.findElement(By.xpath("//div[@role='listbox']//div[@role='option'][1]")).click();
-
+        // waits until the hint list shows real names, not "Searching...."
+        clickFirstListOption();
     }
 
     public void addEmployee(String role ,String EmployeeNameSearch,String status,String userName, String passWord) {
         clickAdd();
-        waitForSeconds(3);
+        // wait for the Add User form (the user list page has the same dropdown locators)
+        waitForUrlContains("saveSystemUser");
+        waitForFormLoaderToDisappear();
         click(userRole, "user role dorpdown");
-        waitForSeconds(1);
         clickByText(role);
         searchAndSelectEmployee(EmployeeNameSearch);
         click(statusDropdown, "Status dropdown");
-        waitForSeconds(1);
         clickByText(status);
         type(usernameField,userName, "Username field");
         typeSecret(passwordField,passWord, "password field");
         typeSecret(confirmPassword,passWord, "Confirm field");
         click(saveButton, "Save button");
-        waitForSeconds(3);
-
-
-
+        // after a successful save OrangeHRM goes back to the user list
+        waitForUrlContains("viewSystemUsers");
     }
 
 
