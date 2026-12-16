@@ -12,7 +12,7 @@
 
     <test name="Add Location Negative Tests">
         <classes>
-            <class name="tests.AddLocationNegativeTest"/>
+            <class name="tests.AddLocationNegativeTests"/>
         </classes>
     </test>
 

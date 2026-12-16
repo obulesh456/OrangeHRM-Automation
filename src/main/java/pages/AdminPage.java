@@ -3,135 +3,67 @@ package pages;
 import base.BasePage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
 
 /**
- * Page Object class for Admin Page
+ * Page Object for Admin > User Management (System Users)
  */
 public class AdminPage extends BasePage {
 
-    // Page Elements
-    @FindBy(css = "h6.oxd-topbar-header-breadcrumb-module")
-    private WebElement adminHeader;
+    private final By addButton = By.xpath("//button[normalize-space()='Add']");
+    private final By userTable = By.className("oxd-table");
 
-    @FindBy(xpath = "//button[normalize-space()='Add']")
-    private WebElement addButton;
+    // Add User form
+    private final By userRoleDropdown = By.xpath("(//div[@class='oxd-select-text-input'])[1]");
+    private final By employeeNameField = By.xpath("//input[@placeholder='Type for hints...']");
+    private final By statusDropdown = By.xpath("(//div[@class='oxd-select-text-input'])[2]");
+    private final By usernameField = By.xpath("(//input[@class='oxd-input oxd-input--active'])[2]");
+    private final By passwordField = By.xpath("(//input[@type='password'])[1]");
+    private final By confirmPasswordField = By.xpath("(//input[@type='password'])[2]");
+    private final By saveButton = By.xpath("//button[@type='submit']");
 
-
-    @FindBy(xpath = "//input[@placeholder='Type for hints...']")
-    private WebElement usernameSearchField;
-
-    @FindBy(css = "button[type='submit']")
-    private WebElement searchButton;
-
-    @FindBy(className = "oxd-table")
-    private WebElement userTable;
-
-    @FindBy(linkText = "User Management")
-    private WebElement userManagementMenu;
-
-    @FindBy(linkText = "Job")
-    private WebElement jobMenu;
-
-    @FindBy(linkText = "Organization")
-    private WebElement organizationMenu;
-
-    @FindBy(xpath = "(//div[@class='oxd-select-text-input'])[1]")
-    private WebElement userRole;
-
-    @FindBy(xpath = "//input[@placeholder='Type for hints...']")
-    private WebElement employeeName;
-
-    @FindBy(xpath = "(//div[@class='oxd-select-text-input'])[2]")
-    private WebElement statusDropdown;
-
-    @FindBy(xpath = "(//input[@class='oxd-input oxd-input--active'])[2]")
-    WebElement usernameField;
-
-    @FindBy(xpath = "(//input[@type='password'])[1]")
-    WebElement passwordField;
-
-    @FindBy(xpath = "(//input[@type='password'])[2]")
-    WebElement confirmPassword;
-
-    @FindBy(xpath = "//button[@type='submit']")
-    WebElement saveButton;
-
-
-    // Constructor
     public AdminPage(WebDriver driver) {
         super(driver);
     }
-    /**
-     * Verify Admin page is displayed
-     * @return true if admin page is displayed
-     */
+
     public boolean isAdminPageDisplayed() {
-        return isDisplayed(adminHeader, "Admin header");
+        return isDisplayed(PAGE_HEADER, "Admin header");
     }
 
-    /**
-     * Get Admin page title
-     * @return admin title
-     */
     public String getAdminTitle() {
-        return getText(adminHeader, "Admin header");
+        return getHeaderText();
     }
 
-    /**
-     * Click Add button
-     */
     public void clickAdd() {
         click(addButton, "Add button");
     }
 
-    /**
-     * Search user by username
-     * @param username
-     */
-    public void searchUser(String username) {
-        type(usernameSearchField, username, "Username search field");
-        click(searchButton, "Search button");
-    }
-
-    /**
-     * Verify user table is displayed
-     * @return true if table is displayed
-     */
     public boolean isUserTableDisplayed() {
         return isDisplayed(userTable, "User table");
     }
 
-    private void clickByText(String text) {
-        click(By.xpath("//div[@role='option']//span[text()='" + text + "']"), "Option: " + text);
-    }
-    public  void searchAndSelectEmployee(String text){
-        type(employeeName,text,"employee name search filed");
-        clickFirstAutoCompleteOption();
-    }
-    public void clickFirstAutoCompleteOption(){
-        // waits until the hint list shows real names, not "Searching...."
-        clickFirstListOption();
-    }
-
-    public void addEmployee(String role ,String EmployeeNameSearch,String status,String userName, String passWord) {
+    /**
+     * Create a system user and wait until OrangeHRM returns to the user list.
+     * @param role               "Admin" or "ESS"
+     * @param employeeNameHint   text to type in Employee Name; the first suggestion is picked
+     * @param status             "Enabled" or "Disabled"
+     */
+    public void addSystemUser(String role, String employeeNameHint, String status,
+                              String username, String password) {
         clickAdd();
         // wait for the Add User form (the user list page has the same dropdown locators)
         waitForUrlContains("saveSystemUser");
         waitForFormLoaderToDisappear();
-        click(userRole, "user role dorpdown");
-        clickByText(role);
-        searchAndSelectEmployee(EmployeeNameSearch);
+        click(userRoleDropdown, "User Role dropdown");
+        selectListOption(role);
+        type(employeeNameField, employeeNameHint, "Employee Name field");
+        clickFirstListOption();
         click(statusDropdown, "Status dropdown");
-        clickByText(status);
-        type(usernameField,userName, "Username field");
-        typeSecret(passwordField,passWord, "password field");
-        typeSecret(confirmPassword,passWord, "Confirm field");
+        selectListOption(status);
+        type(usernameField, username, "Username field");
+        typeSecret(passwordField, password, "Password field");
+        typeSecret(confirmPasswordField, password, "Confirm Password field");
         click(saveButton, "Save button");
         // after a successful save OrangeHRM goes back to the user list
         waitForUrlContains("viewSystemUsers");
     }
-
-
 }

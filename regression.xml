@@ -25,8 +25,8 @@
             <class name="tests.DashboardTests"/>
             <class name="tests.AdminTests"/>
             <class name="tests.RecruitmentTests"/>
-            <class name="tests.AddLocationTest"/>
-            <class name="tests.AddLocationNegativeTest"/>
+            <class name="tests.AddLocationTests"/>
+            <class name="tests.AddLocationNegativeTests"/>
         </classes>
     </test>
 

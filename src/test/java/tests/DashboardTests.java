@@ -2,89 +2,69 @@ package tests;
 
 import base.BaseTest;
 import base.TestGroups;
-import com.aventstack.extentreports.Status;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import pages.AdminPage;
 import pages.DashboardPage;
-import pages.LoginPage;
-import utils.ConfigReader;
+import pages.PIMPage;
 import utils.ExtentReportManager;
 
 /**
- * Test class for Dashboard functionality
+ * Tests for the Dashboard page and main menu
  */
 public class DashboardTests extends BaseTest {
-    
-    // Logs in and returns the dashboard. A local variable per test (not a field),
-    // so parallel test methods do not share page objects.
-    private DashboardPage loginToDashboard() {
-        LoginPage loginPage = new LoginPage(getDriver());
-        String username = ConfigReader.getProperty("valid.username");
-        String password = ConfigReader.getAdminPassword();
-        return loginPage.login(username, password);
-    }
-    
-    @Test(groups = {TestGroups.SMOKE, TestGroups.REGRESSION}, priority = 1, description = "Verify dashboard is displayed after login")
+
+    @Test(groups = {TestGroups.SMOKE, TestGroups.REGRESSION}, priority = 1,
+          description = "Verify dashboard is displayed after login")
     public void testDashboardDisplay() {
-        DashboardPage dashboardPage = loginToDashboard();
-        ExtentReportManager.createTest("Dashboard Display Test", 
-            "Verify dashboard is displayed with all elements");
-        
-        Assert.assertTrue(dashboardPage.isDashboardDisplayed(), 
-            "Dashboard should be displayed");
-        ExtentReportManager.getTest().log(Status.PASS, "Dashboard displayed successfully");
-        
-        String title = dashboardPage.getDashboardTitle();
-        Assert.assertEquals(title, "Dashboard", "Dashboard title should match");
-        ExtentReportManager.getTest().log(Status.PASS, "Dashboard title verified: " + title);
+        ExtentReportManager.createTest("Dashboard Display Test", "Dashboard is shown after login");
+
+        DashboardPage dashboardPage = loginAsAdmin();
+
+        Assert.assertTrue(dashboardPage.isDashboardDisplayed(), "Dashboard should be displayed");
+        Assert.assertEquals(dashboardPage.getDashboardTitle(), "Dashboard", "Dashboard title should match");
     }
-    
-    @Test(groups = {TestGroups.REGRESSION}, priority = 2, description = "Verify all main menu items are present")
+
+    @Test(groups = {TestGroups.REGRESSION}, priority = 2,
+          description = "Verify all main menu items are present")
     public void testMainMenuItems() {
-        DashboardPage dashboardPage = loginToDashboard();
-        ExtentReportManager.createTest("Main Menu Items Test", 
-            "Verify all main navigation menu items are present");
-        
-        Assert.assertTrue(dashboardPage.verifyMainMenus(), 
-            "All main menu items should be present");
-        ExtentReportManager.getTest().log(Status.PASS, "All main menu items verified");
+        ExtentReportManager.createTest("Main Menu Items Test", "All main menu items are present");
+
+        DashboardPage dashboardPage = loginAsAdmin();
+
+        Assert.assertTrue(dashboardPage.areMainMenusDisplayed(), "All main menu items should be present");
     }
-    
-    @Test(groups = {TestGroups.REGRESSION}, priority = 3, description = "Verify navigation to Admin module")
+
+    @Test(groups = {TestGroups.REGRESSION}, priority = 3,
+          description = "Verify navigation to Admin module")
     public void testNavigateToAdmin() {
-        DashboardPage dashboardPage = loginToDashboard();
-        ExtentReportManager.createTest("Navigate to Admin Test", 
-            "Verify navigation to Admin module");
-        
-        dashboardPage.navigateToAdmin();
-        ExtentReportManager.getTest().log(Status.INFO, "Clicked on Admin menu");
-        
-        // Add assertions for Admin page
-        ExtentReportManager.getTest().log(Status.PASS, "Successfully navigated to Admin module");
+        ExtentReportManager.createTest("Navigate to Admin Test", "Admin menu opens the Admin module");
+
+        AdminPage adminPage = loginAsAdmin().navigateToAdmin();
+
+        Assert.assertTrue(adminPage.isAdminPageDisplayed(), "Admin page should be displayed");
+        Assert.assertEquals(adminPage.getAdminTitle(), "Admin", "Admin title should match");
     }
-    
-    @Test(groups = {TestGroups.REGRESSION}, priority = 4, description = "Verify navigation to PIM module")
+
+    @Test(groups = {TestGroups.REGRESSION}, priority = 4,
+          description = "Verify navigation to PIM module")
     public void testNavigateToPIM() {
-        DashboardPage dashboardPage = loginToDashboard();
-        ExtentReportManager.createTest("Navigate to PIM Test", 
-            "Verify navigation to PIM module");
-        
-        dashboardPage.navigateToPIM();
-        ExtentReportManager.getTest().log(Status.INFO, "Clicked on PIM menu");
-        
-        ExtentReportManager.getTest().log(Status.PASS, "Successfully navigated to PIM module");
+        ExtentReportManager.createTest("Navigate to PIM Test", "PIM menu opens the PIM module");
+
+        PIMPage pimPage = loginAsAdmin().navigateToPIM();
+
+        Assert.assertTrue(pimPage.isPIMPageDisplayed(), "PIM page should be displayed");
+        Assert.assertEquals(pimPage.getPIMTitle(), "PIM", "PIM title should match");
     }
-    
-    @Test(groups = {TestGroups.REGRESSION}, priority = 5, description = "Verify user dropdown displays username")
+
+    @Test(groups = {TestGroups.REGRESSION}, priority = 5,
+          description = "Verify user dropdown displays username")
     public void testUserDropdown() {
-        DashboardPage dashboardPage = loginToDashboard();
-        ExtentReportManager.createTest("User Dropdown Test", 
-            "Verify user dropdown displays correct username");
-        
-        String username = dashboardPage.getLoggedInUsername();
+        ExtentReportManager.createTest("User Dropdown Test", "User dropdown shows the logged-in user name");
+
+        String username = loginAsAdmin().getLoggedInUsername();
+
         Assert.assertNotNull(username, "Username should be displayed");
         Assert.assertFalse(username.isEmpty(), "Username should not be empty");
-        
-        ExtentReportManager.getTest().log(Status.PASS, "Username displayed: " + username);
     }
 }

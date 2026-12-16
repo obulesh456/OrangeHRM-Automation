@@ -8,6 +8,8 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.BeforeSuite;
 import org.testng.annotations.Optional;
 import org.testng.annotations.Parameters;
+import pages.DashboardPage;
+import pages.LoginPage;
 import utils.ConfigReader;
 import utils.ExtentReportManager;
 import utils.LoggerUtils;
@@ -72,6 +74,16 @@ public class BaseTest {
             return browserFromXml.trim();
         }
         return ConfigReader.getProperty("browser");
+    }
+
+    /**
+     * Log in as the admin user of the current environment
+     * (username from config, password from ORANGEHRM_ADMIN_PASSWORD)
+     * @return the dashboard shown after login
+     */
+    protected DashboardPage loginAsAdmin() {
+        LoginPage loginPage = new LoginPage(getDriver());
+        return loginPage.login(ConfigReader.getProperty("valid.username"), ConfigReader.getAdminPassword());
     }
 
     /**

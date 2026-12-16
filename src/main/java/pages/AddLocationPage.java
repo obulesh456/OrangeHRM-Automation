@@ -2,179 +2,142 @@ package pages;
 
 import base.BasePage;
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
+import utils.LoggerUtils;
 
 import java.util.List;
 
+/**
+ * Page Object for Admin > Organization > Locations > Add Location
+ */
 public class AddLocationPage extends BasePage {
 
-    // 1. Navigation Locators
-    private By adminMenu = By.xpath("//a[.//span[normalize-space()='Admin']]");
-    private By moreTab = By.xpath("//li[contains(@class,'oxd-topbar-body-nav-tab') and .//span[normalize-space()='More']]");
-    private By organizationTab = By.xpath("//*[contains(@class,'oxd-topbar-body-nav-tab') and normalize-space()='Organization' or contains(@class,'oxd-topbar-body-nav-tab-item') and normalize-space()='Organization']");
-    private By locationsMenuItem = By.xpath("//a[normalize-space()='Locations']");
-    private By addButton = By.xpath("//button[@type='button' and normalize-space()='Add']");
+    // Navigation
+    private final By adminMenu = By.xpath("//a[.//span[normalize-space()='Admin']]");
+    private final By moreTab = By.xpath("//li[contains(@class,'oxd-topbar-body-nav-tab') and .//span[normalize-space()='More']]");
+    private final By organizationTab = By.xpath("//*[contains(@class,'oxd-topbar-body-nav-tab') and normalize-space()='Organization' or contains(@class,'oxd-topbar-body-nav-tab-item') and normalize-space()='Organization']");
+    private final By locationsMenuItem = By.xpath("//a[normalize-space()='Locations']");
+    private final By addButton = By.xpath("//button[@type='button' and normalize-space()='Add']");
 
-    // 2. Form Locators
-    private By nameInput = By.xpath("//label[contains(normalize-space(.),'Name')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
-    private By cityInput = By.xpath("//label[contains(normalize-space(.),'City')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
-    private By stateInput = By.xpath("//label[contains(normalize-space(.),'State/Province')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
-    private By zipInput = By.xpath("//label[contains(normalize-space(.),'Zip/Postal Code')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
-    private By countryDropdown = By.xpath("//label[contains(normalize-space(.),'Country')]/ancestor::div[contains(@class,'oxd-input-group')]//div[contains(@class,'oxd-select-text')]");
-    private By countryOptions = By.xpath("//div[@role='listbox']//div[@role='option']");
-    private By phoneInput = By.xpath("//label[contains(normalize-space(.),'Phone')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
-    private By faxInput = By.xpath("//label[contains(normalize-space(.),'Fax')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
-    private By addressTextarea = By.xpath("//label[contains(normalize-space(.),'Address')]/ancestor::div[contains(@class,'oxd-input-group')]//textarea");
-    private By notesTextarea = By.xpath("//label[contains(normalize-space(.),'Notes')]/ancestor::div[contains(@class,'oxd-input-group')]//textarea");
-    private By saveButton = By.xpath("//button[@type='submit' and normalize-space(.)='Save']");
+    // Form
+    private final By nameInput = By.xpath("//label[contains(normalize-space(.),'Name')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
+    private final By cityInput = By.xpath("//label[contains(normalize-space(.),'City')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
+    private final By stateInput = By.xpath("//label[contains(normalize-space(.),'State/Province')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
+    private final By zipInput = By.xpath("//label[contains(normalize-space(.),'Zip/Postal Code')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
+    private final By countryDropdown = By.xpath("//label[contains(normalize-space(.),'Country')]/ancestor::div[contains(@class,'oxd-input-group')]//div[contains(@class,'oxd-select-text')]");
+    private final By countryOptions = By.xpath("//div[@role='listbox']//div[@role='option']");
+    private final By phoneInput = By.xpath("//label[contains(normalize-space(.),'Phone')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
+    private final By faxInput = By.xpath("//label[contains(normalize-space(.),'Fax')]/ancestor::div[contains(@class,'oxd-input-group')]//input");
+    private final By addressTextarea = By.xpath("//label[contains(normalize-space(.),'Address')]/ancestor::div[contains(@class,'oxd-input-group')]//textarea");
+    private final By notesTextarea = By.xpath("//label[contains(normalize-space(.),'Notes')]/ancestor::div[contains(@class,'oxd-input-group')]//textarea");
+    private final By saveButton = By.xpath("//button[@type='submit' and normalize-space(.)='Save']");
 
-    // 3. Assertion Locators (Toast & Table)
-    private By successToast = By.xpath("//div[contains(@class,'oxd-toast--success')]");
-    private By toastMessageText = By.xpath("//div[contains(@class,'oxd-toast--success')]//p[contains(@class,'oxd-text--toast-message')]");
+    // Results
+    private final By successToast = By.xpath("//div[contains(@class,'oxd-toast--success')]");
+    private final By toastMessageText = By.xpath("//div[contains(@class,'oxd-toast--success')]//p[contains(@class,'oxd-text--toast-message')]");
 
-    // 4. Constructor
     public AddLocationPage(WebDriver driver) {
-        super(driver); // uses the shared explicit wait from BasePage (timeout from config)
+        super(driver);
     }
 
-    // 5. Small Helper Methods
-    private WebElement waitAndScroll(By locator) {
-        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
-        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", element);
-        return wait.until(ExpectedConditions.elementToBeClickable(locator));
-    }
+    // ---------- navigation ----------
 
-    private static boolean isVisibleNow(WebDriver d, By locator) {
-        try {
-            List<WebElement> found = d.findElements(locator);
-            return !found.isEmpty() && found.get(0).isDisplayed();
-        } catch (StaleElementReferenceException e) {
-            return false;
-        }
-    }
-
-    private void clickElement(By locator) {
-        WebElement element = waitAndScroll(locator);
-        try {
-            element.click();
-        } catch (Exception e) {
-            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", element);
-        }
-    }
-
-    private void openOrganizationMenu() {
-        // No implicit wait any more: first wait until the top bar has loaded
-        // (either "Organization" or "More" is visible), then decide which to click
-        wait.until(d -> isVisibleNow(d, organizationTab) || isVisibleNow(d, moreTab));
-        List<WebElement> directOrg = driver.findElements(organizationTab);
-        if (directOrg.isEmpty() || !directOrg.get(0).isDisplayed()) {
-            clickElement(moreTab);
-        }
-        clickElement(organizationTab);
-    }
-
-    private void typeText(By locator, String text) {
-        wait.until(currentDriver -> {
-            try {
-                WebElement element = currentDriver.findElement(locator);
-                if (!element.isDisplayed()) {
-                    return false;
-                }
-                ((JavascriptExecutor) currentDriver).executeScript(
-                        "arguments[0].scrollIntoView({block:'center'});", element);
-                element.clear();
-                element.sendKeys(text);
-                return true;
-            } catch (StaleElementReferenceException e) {
-                return false;
-            }
-        });
-    }
-
-    // 6. Navigation Method
     public void openAddLocationForm() {
-        clickElement(adminMenu);
+        click(adminMenu, "Admin menu");
         openOrganizationMenu();
-        clickElement(locationsMenuItem);
-        clickElement(addButton);
-        wait.until(ExpectedConditions.visibilityOfElementLocated(nameInput));
+        click(locationsMenuItem, "Locations menu item");
+        click(addButton, "Add button");
+        waitForVisible(nameInput);
     }
 
-    // 7. Country Dropdown Method using findElements
-    public void selectCountry(String countryName) {
-        clickElement(countryDropdown);
-        wait.until(currentDriver -> {
-            List<WebElement> options = currentDriver.findElements(countryOptions);
+    /**
+     * On narrow screens "Organization" is hidden under "More".
+     * Wait until the top bar has loaded, then open "More" only if needed.
+     */
+    private void openOrganizationMenu() {
+        wait.until(d -> isVisibleNow(organizationTab) || isVisibleNow(moreTab));
+        if (!isVisibleNow(organizationTab)) {
+            click(moreTab, "More tab");
+        }
+        click(organizationTab, "Organization tab");
+    }
 
+    // ---------- form ----------
+
+    /**
+     * Pick a country in the long Country list. Scrolls to the option and
+     * checks the dropdown shows the chosen country afterwards.
+     */
+    public void selectCountry(String countryName) {
+        click(countryDropdown, "Country dropdown");
+        wait.until(d -> {
+            List<WebElement> options = d.findElements(countryOptions);
             for (WebElement option : options) {
                 try {
                     if (option.getText().trim().equalsIgnoreCase(countryName)) {
-                        ((JavascriptExecutor) currentDriver).executeScript(
-                                "arguments[0].scrollIntoView({block:'center'});", option);
+                        scrollIntoView(option);
                         try {
                             option.click();
-                        } catch (StaleElementReferenceException e) {
-                            return false;
-                        } catch (Exception e) {
-                            ((JavascriptExecutor) currentDriver).executeScript("arguments[0].click();", option);
+                        } catch (ElementClickInterceptedException e) {
+                            LoggerUtils.warn("Click on country option was intercepted, using JavaScript click");
+                            ((JavascriptExecutor) d).executeScript("arguments[0].click();", option);
                         }
                         return true;
                     }
                 } catch (StaleElementReferenceException e) {
-                    return false;
+                    return false; // list re-rendered, try again
                 }
             }
             return false;
         });
-        wait.until(currentDriver -> {
+        wait.until(d -> {
             try {
-                WebElement dropdown = currentDriver.findElement(countryDropdown);
-                return dropdown.getText().trim().equalsIgnoreCase(countryName);
+                return d.findElement(countryDropdown).getText().trim().equalsIgnoreCase(countryName);
             } catch (StaleElementReferenceException e) {
                 return false;
             }
         });
+        LoggerUtils.info("Selected country: " + countryName);
     }
 
-    // 8. Fill Form and Save Methods
     public void enterName(String name) {
-        typeText(nameInput, name);
+        type(nameInput, name, "Name field");
     }
 
     public void enterCity(String city) {
-        typeText(cityInput, city);
+        type(cityInput, city, "City field");
     }
 
     public void enterState(String state) {
-        typeText(stateInput, state);
+        type(stateInput, state, "State/Province field");
     }
 
     public void enterZip(String zip) {
-        typeText(zipInput, zip);
+        type(zipInput, zip, "Zip/Postal Code field");
     }
 
     public void enterPhone(String phone) {
-        typeText(phoneInput, phone);
+        type(phoneInput, phone, "Phone field");
     }
 
     public void enterFax(String fax) {
-        typeText(faxInput, fax);
+        type(faxInput, fax, "Fax field");
     }
 
     public void enterAddress(String address) {
-        typeText(addressTextarea, address);
+        type(addressTextarea, address, "Address field");
     }
 
     public void enterNotes(String notes) {
-        typeText(notesTextarea, notes);
+        type(notesTextarea, notes, "Notes field");
     }
 
     public void clickSave() {
-        clickElement(saveButton);
+        click(saveButton, "Save button");
     }
 
     public void addLocation(String name, String city, String state, String zip,
@@ -192,28 +155,27 @@ public class AddLocationPage extends BasePage {
         clickSave();
     }
 
-    // 9. Verification Helper Methods
+    // ---------- checks ----------
+
     public boolean isSuccessToastDisplayed() {
-        WebElement toast = wait.until(ExpectedConditions.visibilityOfElementLocated(successToast));
-        return toast.isDisplayed();
+        return isDisplayed(successToast, "Success toast");
     }
 
     public String getSuccessToastMessage() {
-        WebElement message = wait.until(ExpectedConditions.visibilityOfElementLocated(toastMessageText));
-        return message.getText().trim();
+        return getText(toastMessageText, "Success toast message");
     }
 
     public boolean isLocationPresentInPage(String locationName) {
         By locationCell = By.xpath("//div[contains(@class,'oxd-table-body')]//div[normalize-space()='" + locationName + "']");
-        WebElement cell = wait.until(ExpectedConditions.visibilityOfElementLocated(locationCell));
-        return cell.isDisplayed();
+        return isDisplayed(locationCell, "Location row '" + locationName + "'");
     }
 
+    /** Validation message under the field with the given label, e.g. "Required" */
     public String getFieldErrorMessage(String fieldLabel) {
         By errorLocator = By.xpath("//label[normalize-space(.)='" + fieldLabel + "']/ancestor::div[contains(@class,'oxd-input-group')]//span[contains(@class,'oxd-input-field-error-message')]");
-        return wait.until(currentDriver -> {
+        return wait.until(d -> {
             try {
-                List<WebElement> errors = currentDriver.findElements(errorLocator);
+                List<WebElement> errors = d.findElements(errorLocator);
                 if (errors.isEmpty() || !errors.get(0).isDisplayed()) {
                     return null;
                 }

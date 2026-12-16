@@ -1,0 +1,45 @@
+package tests;
+
+import base.BaseTest;
+import base.TestGroups;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+import pages.AddLocationPage;
+import utils.ExtentReportManager;
+
+/**
+ * Tests for Admin > Organization > Locations (positive cases)
+ */
+public class AddLocationTests extends BaseTest {
+
+    @Test(groups = {TestGroups.SMOKE, TestGroups.REGRESSION},
+          description = "Verify Admin can add a new location successfully")
+    public void testAddLocation() {
+        ExtentReportManager.createTest("Add Location - Create New Location",
+                "Admin opens Add Location, fills valid details, saves and sees the location listed");
+
+        loginAsAdmin();
+        AddLocationPage addLocationPage = new AddLocationPage(getDriver());
+        addLocationPage.openAddLocationForm();
+
+        String locationName = "Hyderabad Branch " + System.currentTimeMillis();
+        addLocationPage.addLocation(
+                locationName,
+                "Hyderabad",
+                "Telangana",
+                "500001",
+                "India",
+                "+91-40-12345678",
+                "+91-40-87654321",
+                "Hitech City Road, Madhapur",
+                "Automated test location"
+        );
+
+        Assert.assertTrue(addLocationPage.isSuccessToastDisplayed(), "Success toast was not displayed");
+        String toastMessage = addLocationPage.getSuccessToastMessage();
+        Assert.assertTrue(toastMessage.toLowerCase().contains("successfully saved"),
+                "Unexpected toast message: " + toastMessage);
+        Assert.assertTrue(addLocationPage.isLocationPresentInPage(locationName),
+                "Created location not found in table: " + locationName);
+    }
+}

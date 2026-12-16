@@ -1,77 +1,42 @@
 package pages;
 
 import base.BasePage;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
 import utils.LoggerUtils;
 
 /**
- * Page Object class for PIM (Personnel Information Management) Page
+ * Page Object for PIM (Personnel Information Management) > Employee List
  */
 public class PIMPage extends BasePage {
-    
-    // Page Elements
-    @FindBy(css = "h6.oxd-topbar-header-breadcrumb-module")
-    private WebElement pimHeader;
-    
-    @FindBy(css = "button.oxd-button--secondary")
-    private WebElement addEmployeeButton;
-    
-    @FindBy(xpath = "//input[@placeholder='Type for hints...']")
-    private WebElement employeeNameSearchField;
-    
-    @FindBy(css = "button[type='submit']")
-    private WebElement searchButton;
-    
-    @FindBy(className = "oxd-table-card")
-    private WebElement employeeTable;
-    
-    @FindBy(name = "firstName")
-    private WebElement firstNameField;
-    
-    @FindBy(name = "middleName")
-    private WebElement middleNameField;
-    
-    @FindBy(name = "lastName")
-    private WebElement lastNameField;
-    
-    @FindBy(css = "button[type='submit']")
-    private WebElement saveButton;
-    
-    @FindBy(className = "oxd-toast-content-text")
-    private WebElement successMessage;
-    
-    // Constructor
+
+    private final By addEmployeeButton = By.cssSelector("button.oxd-button--secondary");
+    private final By employeeNameSearchField = By.xpath("//input[@placeholder='Type for hints...']");
+    private final By searchButton = By.cssSelector("button[type='submit']");
+
+    // Add Employee form
+    private final By firstNameField = By.name("firstName");
+    private final By middleNameField = By.name("middleName");
+    private final By lastNameField = By.name("lastName");
+    private final By saveButton = By.cssSelector("button[type='submit']");
+    private final By successMessage = By.className("oxd-toast-content-text");
+
     public PIMPage(WebDriver driver) {
         super(driver);
     }
 
-    
-    /**
-     * Verify PIM page is displayed
-     */
     public boolean isPIMPageDisplayed() {
-        return isDisplayed(pimHeader, "PIM header");
+        return isDisplayed(PAGE_HEADER, "PIM header");
     }
-    
-    /**
-     * Get PIM page title
-     */
+
     public String getPIMTitle() {
-        return getText(pimHeader, "PIM header");
+        return getHeaderText();
     }
-    
-    /**
-     * Click Add Employee button
-     */
+
     public void clickAddEmployee() {
         click(addEmployeeButton, "Add Employee button");
     }
-    
-    /**
-     * Add new employee
-     */
+
     public void addEmployee(String firstName, String middleName, String lastName) {
         LoggerUtils.info("Adding employee: " + firstName + " " + middleName + " " + lastName);
         clickAddEmployee();
@@ -80,19 +45,13 @@ public class PIMPage extends BasePage {
         type(lastNameField, lastName, "Last Name field");
         click(saveButton, "Save button");
     }
-    
-    /**
-     * Search employee by name
-     */
+
     public void searchEmployee(String employeeName) {
         LoggerUtils.info("Searching for employee: " + employeeName);
         type(employeeNameSearchField, employeeName, "Employee name search field");
         click(searchButton, "Search button");
     }
-    
-    /**
-     * Get success message
-     */
+
     public String getSuccessMessage() {
         return getText(successMessage, "Success message");
     }

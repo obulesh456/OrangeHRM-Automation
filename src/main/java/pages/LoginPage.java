@@ -3,129 +3,76 @@ package pages;
 import base.BasePage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 import utils.LoggerUtils;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Page Object class for Login Page
+ * Page Object for the Login page
  */
 public class LoginPage extends BasePage {
-    
-    // Page Elements
-    @FindBy(name = "username")
-    private WebElement usernameField;
-    
-    @FindBy(name = "password")
-    private WebElement passwordField;
-    
-    @FindBy(css = "button[type='submit']")
-    private WebElement loginButton;
-    
-    @FindBy(className = "oxd-alert-content-text")
-    private WebElement errorMessage;
-    
-    @FindBy(className = "orangehrm-login-branding")
-    private WebElement loginLogo;
-    
-    @FindBy(className = "orangehrm-login-title")
-    private WebElement loginTitle;
-    
-    // Constructor
+
+    private final By usernameField = By.name("username");
+    private final By passwordField = By.name("password");
+    private final By loginButton = By.cssSelector("button[type='submit']");
+    private final By errorMessage = By.className("oxd-alert-content-text");
+    private final By fieldErrorMessages = By.cssSelector("span.oxd-input-field-error-message");
+    private final By loginLogo = By.className("orangehrm-login-branding");
+    private final By loginTitle = By.className("orangehrm-login-title");
+
     public LoginPage(WebDriver driver) {
         super(driver);
     }
-    
+
     /**
-     * Perform login with username and password
-     * @param username
-     * @param password
-     * @return DashboardPage
+     * Log in and return the dashboard
      */
     public DashboardPage login(String username, String password) {
         LoggerUtils.info("Attempting login with username: " + username);
-        type(usernameField, username, "Username field");
-        typeSecret(passwordField, password, "Password field");
-        click(loginButton, "Login button");
+        enterUsername(username);
+        enterPassword(password);
+        clickLogin();
         return new DashboardPage(driver);
     }
-    
-    /**
-     * Enter username
-     * @param username
-     */
+
     public void enterUsername(String username) {
         type(usernameField, username, "Username field");
     }
-    
-    /**
-     * Enter password
-     * @param password
-     */
+
     public void enterPassword(String password) {
         typeSecret(passwordField, password, "Password field");
     }
-    
-    /**
-     * Click login button
-     */
+
     public void clickLogin() {
         click(loginButton, "Login button");
     }
-    
-    /**
-     * Get error message text
-     * @return error message
-     */
+
+    /** Error shown for wrong credentials, e.g. "Invalid credentials" */
     public String getErrorMessage() {
         return getText(errorMessage, "Error message");
     }
-    
-    /**
-     * Get the inline validation messages shown under empty fields (e.g. "Required")
-     * @return list of field error messages
-     */
+
+    /** Inline validation messages shown under empty fields, e.g. "Required" */
     public List<String> getFieldErrorMessages() {
-        By fieldError = By.cssSelector("span.oxd-input-field-error-message");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(fieldError));
-        List<String> messages = new ArrayList<>();
-        for (WebElement element : driver.findElements(fieldError)) {
-            messages.add(element.getText().trim());
-        }
+        List<String> messages = getTexts(fieldErrorMessages);
         LoggerUtils.info("Field error messages: " + messages);
         return messages;
     }
 
-    /**
-     * Check if login page is displayed
-     * @return true if login page is displayed
-     */
     public boolean isLoginPageDisplayed() {
         return isDisplayed(loginLogo, "Login logo");
     }
-    
-    /**
-     * Get login page title
-     * @return login page title
-     */
+
     public String getLoginTitle() {
         return getText(loginTitle, "Login title");
     }
-    
-    /**
-     * Verify login page elements
-     * @return true if all elements are present
-     */
-    public boolean verifyLoginPageElements() {
+
+    /** True if username, password, login button and logo are all shown */
+    public boolean areLoginPageElementsDisplayed() {
         boolean usernamePresent = isDisplayed(usernameField, "Username field");
         boolean passwordPresent = isDisplayed(passwordField, "Password field");
-        boolean loginBtnPresent = isDisplayed(loginButton, "Login button");
+        boolean loginButtonPresent = isDisplayed(loginButton, "Login button");
         boolean logoPresent = isDisplayed(loginLogo, "Login logo");
-        
-        return usernamePresent && passwordPresent && loginBtnPresent && logoPresent;
+        return usernamePresent && passwordPresent && loginButtonPresent && logoPresent;
     }
 }
