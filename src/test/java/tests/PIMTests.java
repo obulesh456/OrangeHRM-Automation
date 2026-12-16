@@ -38,7 +38,9 @@ public class PIMTests extends BaseTest {
 
         String firstName = TestDataUtils.uniqueName("Auto");
         String lastName = TestDataUtils.uniqueName("Emp");
-        pimPage.addEmployee(firstName, "QA", lastName, TestDataUtils.uniqueEmployeeId());
+        String employeeId = TestDataUtils.uniqueEmployeeId();
+        cleanupAfterTest("employee " + employeeId, api -> api.deleteEmployeeByEmployeeId(employeeId));
+        pimPage.addEmployee(firstName, "QA", lastName, employeeId);
 
         Assert.assertTrue(pimPage.isPersonalDetailsPageDisplayed(),
                 "Personal Details page should open after saving the employee");
@@ -54,6 +56,7 @@ public class PIMTests extends BaseTest {
         String firstName = TestDataUtils.uniqueName("Find");
         String lastName = TestDataUtils.uniqueName("Emp");
         String employeeId = TestDataUtils.uniqueEmployeeId();
+        cleanupAfterTest("employee " + employeeId, api -> api.deleteEmployeeByEmployeeId(employeeId));
         pimPage.addEmployee(firstName, "", lastName, employeeId);
 
         pimPage.openEmployeeList();

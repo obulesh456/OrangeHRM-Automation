@@ -38,6 +38,7 @@ public class AdminTests extends BaseTest {
 
         String newUsername = TestDataUtils.uniqueName("autouser");
         String newUserPassword = "Auto@123456";
+        cleanupAfterTest("system user " + newUsername, api -> api.deleteUserByUsername(newUsername));
         adminPage.addSystemUser("ESS", "P", "Enabled", newUsername, newUserPassword);
 
         Assert.assertTrue(adminPage.isUserTableDisplayed(), "User list should be displayed after saving the user");

@@ -4,6 +4,10 @@ import base.BasePage;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Page Object for Recruitment > Candidates
@@ -87,6 +91,20 @@ public class RecruitmentPage extends BasePage {
         click(consentCheckbox, "Consent checkbox");
         click(saveButton, "Save button");
         waitForVisible(successMessage);
+    }
+
+    /**
+     * Id of the candidate just saved. After Save, OrangeHRM opens the candidate
+     * at .../recruitment/addCandidate/{id}.
+     */
+    public int getSavedCandidateId() {
+        wait.until(ExpectedConditions.urlMatches("/recruitment/addCandidate/\\d+"));
+        String url = driver.getCurrentUrl();
+        Matcher matcher = Pattern.compile("/recruitment/addCandidate/(\\d+)").matcher(url);
+        if (!matcher.find()) {
+            throw new IllegalStateException("No candidate id in url: " + url);
+        }
+        return Integer.parseInt(matcher.group(1));
     }
 
     private static boolean isNotEmpty(String value) {

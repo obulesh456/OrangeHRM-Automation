@@ -37,6 +37,8 @@ public class RecruitmentTests extends BaseTest {
 
         recruitmentPage.addCandidate("John", "", TestDataUtils.uniqueName("Doe"),
                 TestDataUtils.uniqueEmail("john.doe"), "", "");
+        int candidateId = recruitmentPage.getSavedCandidateId();
+        cleanupAfterTest("candidate " + candidateId, api -> api.deleteCandidate(candidateId));
 
         Assert.assertTrue(recruitmentPage.isSuccessMessageDisplayed(),
                 "Success message should be displayed after adding a candidate");
@@ -51,6 +53,8 @@ public class RecruitmentTests extends BaseTest {
 
         recruitmentPage.addCandidate("Jane", null, TestDataUtils.uniqueName("Smith"),
                 TestDataUtils.uniqueEmail("jane.smith"), null, null);
+        int candidateId = recruitmentPage.getSavedCandidateId();
+        cleanupAfterTest("candidate " + candidateId, api -> api.deleteCandidate(candidateId));
 
         Assert.assertTrue(recruitmentPage.isSuccessMessageDisplayed(),
                 "Success message should be displayed after adding a candidate");

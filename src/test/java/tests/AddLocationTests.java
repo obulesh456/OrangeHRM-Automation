@@ -27,6 +27,7 @@ public class AddLocationTests extends BaseTest {
         addLocationPage.openAddLocationForm();
 
         String locationName = "Hyderabad Branch " + TestDataUtils.uniqueSuffix();
+        cleanupAfterTest("location " + locationName, api -> api.deleteLocationByName(locationName));
         addLocationPage.addLocation(
                 locationName,
                 "Hyderabad",

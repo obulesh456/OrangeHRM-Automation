@@ -12,8 +12,12 @@ import pages.DashboardPage;
 import pages.LoginPage;
 import utils.ConfigReader;
 import utils.LoggerUtils;
+import utils.OrangeHrmApi;
 
 import java.lang.reflect.Method;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.function.Consumer;
 
 /**
  * Base Test class with common setup and teardown methods
@@ -22,8 +26,16 @@ import java.lang.reflect.Method;
  * Thread-safe for parallel runs: the driver is NOT kept in a field
  * (one test class instance is shared by all its parallel methods).
  * Each thread gets its own browser from DriverFactory's ThreadLocal.
+ *
+ * Test data clean-up: a test that creates data registers how to delete it with
+ * cleanupAfterTest(...). After the test (passed or failed) the clean-ups run
+ * newest first, through the OrangeHRM API, before the browser closes.
  */
 public class BaseTest {
+
+    /** Clean-up actions of the test running on this thread, newest first */
+    private static final ThreadLocal<Deque<CleanupTask>> CLEANUP_TASKS =
+            ThreadLocal.withInitial(ArrayDeque::new);
 
     @BeforeSuite(alwaysRun = true)
     public void suiteSetup() {
@@ -53,6 +65,7 @@ public class BaseTest {
     @AfterMethod(alwaysRun = true)
     public void tearDown() {
         LoggerUtils.info("Tearing down test");
+        runCleanupTasks();
         DriverFactory.quitDriver();
         ThreadContext.remove("test");
     }
@@ -60,6 +73,59 @@ public class BaseTest {
     @AfterSuite(alwaysRun = true)
     public void suiteTearDown() {
         LoggerUtils.info("===== Test Suite Completed =====");
+    }
+
+    /**
+     * Register how to delete data this test creates. Register right BEFORE the
+     * step that creates it, so clean-up also runs when a later step fails.
+     * Delete actions that look the data up (deleteXByName) do nothing when the
+     * data was never created.
+     * @param what   short description for the log, e.g. "employee 9123456789"
+     * @param action the delete call
+     */
+    protected void cleanupAfterTest(String what, Consumer<OrangeHrmApi> action) {
+        CLEANUP_TASKS.get().push(new CleanupTask(what, action));
+    }
+
+    /** API client that uses this test's logged-in browser */
+    protected OrangeHrmApi api() {
+        return new OrangeHrmApi(getDriver());
+    }
+
+    private void runCleanupTasks() {
+        Deque<CleanupTask> tasks = CLEANUP_TASKS.get();
+        if (tasks.isEmpty()) {
+            return;
+        }
+        try {
+            if (getDriver() == null) {
+                LoggerUtils.warn("No browser, cannot clean up: " + tasks.size() + " item(s) left behind");
+                return;
+            }
+            OrangeHrmApi api = api();
+            while (!tasks.isEmpty()) {
+                CleanupTask task = tasks.pop();
+                try {
+                    LoggerUtils.info("Cleaning up " + task.what);
+                    task.action.accept(api);
+                } catch (RuntimeException e) {
+                    // never fail a test because of clean-up; leave a clear trace instead
+                    LoggerUtils.warn("Clean-up failed for " + task.what + ": " + e.getMessage());
+                }
+            }
+        } finally {
+            tasks.clear();
+        }
+    }
+
+    private static final class CleanupTask {
+        private final String what;
+        private final Consumer<OrangeHrmApi> action;
+
+        private CleanupTask(String what, Consumer<OrangeHrmApi> action) {
+            this.what = what;
+            this.action = action;
+        }
     }
 
     private String resolveBrowser(String browserFromXml) {
