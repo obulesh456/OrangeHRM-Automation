@@ -28,6 +28,18 @@
         <suiteXmlFile>testng.xml</suiteXmlFile>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- POI 5.2.5 needs commons-compress 1.25.0; webdrivermanager would otherwise
+                 pull 1.24.0, which breaks writing .xlsx files (NoSuchMethodError) -->
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-compress</artifactId>
+                <version>1.25.0</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <!-- Selenium WebDriver -->
         <dependency>
