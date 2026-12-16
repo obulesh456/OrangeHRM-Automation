@@ -23,6 +23,7 @@
         <classes>
             <class name="tests.LoginTests"/>
             <class name="tests.DashboardTests"/>
+            <class name="tests.PIMTests"/>
             <class name="tests.AdminTests"/>
             <class name="tests.RecruitmentTests"/>
             <class name="tests.AddLocationTests"/>

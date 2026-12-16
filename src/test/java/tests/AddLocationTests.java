@@ -9,6 +9,7 @@ import io.qameta.allure.SeverityLevel;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import pages.AddLocationPage;
+import utils.TestDataUtils;
 
 /**
  * Tests for Admin > Organization > Locations (positive cases)
@@ -25,7 +26,7 @@ public class AddLocationTests extends BaseTest {
         AddLocationPage addLocationPage = new AddLocationPage(getDriver());
         addLocationPage.openAddLocationForm();
 
-        String locationName = "Hyderabad Branch " + System.currentTimeMillis();
+        String locationName = "Hyderabad Branch " + TestDataUtils.uniqueSuffix();
         addLocationPage.addLocation(
                 locationName,
                 "Hyderabad",

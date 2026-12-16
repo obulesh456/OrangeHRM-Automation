@@ -16,6 +16,7 @@
     <test name="Dashboard Tests">
         <classes>
             <class name="tests.DashboardTests"/>
+            <class name="tests.PIMTests"/>
         </classes>
     </test>
 

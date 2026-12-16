@@ -9,6 +9,7 @@ import io.qameta.allure.SeverityLevel;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import pages.RecruitmentPage;
+import utils.TestDataUtils;
 
 /**
  * Tests for Recruitment > Candidates
@@ -34,8 +35,8 @@ public class RecruitmentTests extends BaseTest {
     public void testAddCandidate() {
         RecruitmentPage recruitmentPage = loginAsAdmin().navigateToRecruitment();
 
-        long id = System.currentTimeMillis();
-        recruitmentPage.addCandidate("John", "", "Doe" + id, "john.doe" + id + "@test.com", "", "");
+        recruitmentPage.addCandidate("John", "", TestDataUtils.uniqueName("Doe"),
+                TestDataUtils.uniqueEmail("john.doe"), "", "");
 
         Assert.assertTrue(recruitmentPage.isSuccessMessageDisplayed(),
                 "Success message should be displayed after adding a candidate");
@@ -48,8 +49,8 @@ public class RecruitmentTests extends BaseTest {
     public void testAddCandidateMinimalDetails() {
         RecruitmentPage recruitmentPage = loginAsAdmin().navigateToRecruitment();
 
-        long id = System.currentTimeMillis();
-        recruitmentPage.addCandidate("Jane", null, "Smith" + id, "jane.smith" + id + "@test.com", null, null);
+        recruitmentPage.addCandidate("Jane", null, TestDataUtils.uniqueName("Smith"),
+                TestDataUtils.uniqueEmail("jane.smith"), null, null);
 
         Assert.assertTrue(recruitmentPage.isSuccessMessageDisplayed(),
                 "Success message should be displayed after adding a candidate");

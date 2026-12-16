@@ -9,6 +9,7 @@ import io.qameta.allure.SeverityLevel;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import pages.AdminPage;
+import utils.TestDataUtils;
 
 /**
  * Tests for Admin > User Management
@@ -35,7 +36,7 @@ public class AdminTests extends BaseTest {
         AdminPage adminPage = loginAsAdmin().navigateToAdmin();
         Assert.assertTrue(adminPage.isAdminPageDisplayed(), "Admin page should be displayed");
 
-        String newUsername = "autouser" + System.currentTimeMillis();
+        String newUsername = TestDataUtils.uniqueName("autouser");
         String newUserPassword = "Auto@123456";
         adminPage.addSystemUser("ESS", "P", "Enabled", newUsername, newUserPassword);
 
