@@ -3,6 +3,7 @@ package base;
 import org.openqa.selenium.By;
 import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
@@ -93,6 +94,18 @@ public abstract class BasePage {
     }
 
     /**
+     * Empty a field. OrangeHRM (Vue) can put a pre-filled value back after
+     * WebElement.clear(), e.g. the auto Employee Id; then select all and delete with the keyboard.
+     */
+    private void clearField(WebElement element) {
+        element.clear();
+        String value = element.getAttribute("value");
+        if (value != null && !value.isEmpty()) {
+            element.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
+        }
+    }
+
+    /**
      * Clear and type, retrying if the page re-renders the field (stale element)
      */
     private void enterText(By locator, String text) {
@@ -103,7 +116,7 @@ public abstract class BasePage {
                     return false;
                 }
                 scrollIntoView(element);
-                element.clear();
+                clearField(element);
                 element.sendKeys(text);
                 return true;
             } catch (StaleElementReferenceException | NoSuchElementException e) {
