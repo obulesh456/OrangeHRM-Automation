@@ -1,0 +1,42 @@
+# Selenium Grid for the OrangeHRM tests: 1 hub + Chrome, Firefox and Edge nodes.
+#
+#   docker compose up -d                 # start the Grid (UI: http://localhost:4444)
+#   mvn clean test -Dgrid=true -DsuiteXmlFile=smoke.xml
+#   mvn clean test -Dgrid=true -DsuiteXmlFile=cross-browser.xml
+#   docker compose down                  # stop and remove the Grid
+#
+# Image versions match the Selenium client version in pom.xml (4.55.0).
+# Each node runs up to 3 browsers at once (the suites use 3 threads).
+
+x-node: &node
+  shm_size: 2gb                          # browsers crash with Docker's default 64 MB /dev/shm
+  depends_on:
+    - selenium-hub
+  environment: &node-env
+    SE_EVENT_BUS_HOST: selenium-hub
+    SE_EVENT_BUS_PUBLISH_PORT: "4442"
+    SE_EVENT_BUS_SUBSCRIBE_PORT: "4443"
+    SE_NODE_MAX_SESSIONS: "3"
+    SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+  restart: unless-stopped
+
+services:
+  selenium-hub:
+    image: selenium/hub:4.55.0-20261212
+    ports:
+      - "4442:4442"
+      - "4443:4443"
+      - "4444:4444"
+    restart: unless-stopped
+
+  chrome:
+    <<: *node
+    image: selenium/node-chrome:4.55.0-20261212
+
+  firefox:
+    <<: *node
+    image: selenium/node-firefox:4.55.0-20261212
+
+  edge:
+    <<: *node
+    image: selenium/node-edge:4.55.0-20261212
