@@ -1,116 +1,82 @@
-# 🍊 OrangeHRM Hybrid Automation Framework
+# OrangeHRM UI Automation Framework
 
-## 📋 Overview
-A comprehensive **Hybrid Test Automation Framework** for OrangeHRM application combining:
-- **Page Object Model (POM)** - For better code maintainability
-- **Data-Driven Testing** - Using Excel/JSON for test data
-- **Keyword-Driven Testing** - Reusable keywords for actions
-- **Modular Architecture** - Easy to scale and maintain
+UI test automation for the [OrangeHRM demo](https://opensource-demo.orangehrmlive.com/) with
+**Selenium 4, Java 11, TestNG, Maven and Allure**.
 
-## 🏗️ Framework Architecture
+It covers Login, Dashboard, Admin (users, locations), PIM (employees) and Recruitment (candidates),
+with positive, negative and data-driven (Excel) tests.
+
+## Features
+
+| Area | How |
+|---|---|
+| Page objects | One style: `private final By` locators + `BasePage` helpers (no PageFactory) |
+| Waits | Explicit waits only. No implicit wait, no `Thread.sleep` |
+| Environments | `qa` (default) and `stage`, chosen with `-Denv` |
+| Secrets | Admin password only from environment variable `ORANGEHRM_ADMIN_PASSWORD`; masked in logs and reports |
+| Groups | `smoke` and `regression`; `-Dgroups` works with any suite |
+| Retry | Failed tests re-run `retry.count` times (`RetryAnalyzer` + `RetryTransformer`) |
+| Parallel | `parallel="methods"`, 3 threads; one browser per thread (`ThreadLocal`) |
+| Cross-browser | Chrome, Firefox, Edge; browser from the suite XML (`@Parameters`), local or Selenium Grid |
+| Test data | Excel (Apache POI) + unique generated data (`TestDataUtils`) |
+| Reports | Allure only: steps, severity, description, screenshot on failure, environment info |
+| Logs | Log4j2 to console and `logs/`; every line shows thread and test name |
+| CI | Azure Pipelines and GitHub Actions: smoke on every push, regression nightly |
+
+## Project structure
 
 ```
 OrangeHRM-Automation/
-│
-├── src/
-│   ├── main/java/
-│   │   ├── base/
-│   │   │   ├── BaseTest.java           # Base test class with setup/teardown
-│   │   │   └── DriverFactory.java      # WebDriver initialization
-│   │   ├── pages/
-│   │   │   ├── LoginPage.java          # Login page objects
-│   │   │   ├── DashboardPage.java      # Dashboard page objects
-│   │   │   ├── PIMPage.java            # PIM module page objects
-│   │   │   └── AdminPage.java          # Admin module page objects
-│   │   ├── utils/
-│   │   │   ├── ExcelUtils.java         # Excel read/write operations
-│   │   │   ├── ConfigReader.java       # Configuration file reader
-│   │   │   ├── ExtentReportManager.java # Extent report configuration
-│   │   │   ├── ScreenshotUtils.java    # Screenshot utilities
-│   │   │   └── LoggerUtils.java        # Logging utilities
-│   │   └── keywords/
-│   │       └── ActionKeywords.java     # Reusable action keywords
-│   │
-│   └── test/
-│       ├── java/
-│       │   ├── tests/
-│       │   │   ├── LoginTests.java
-│       │   │   ├── EmployeeTests.java
-│       │   │   └── DataDrivenTests.java
-│       │   └── listeners/
-│       │       └── TestListener.java
-│       └── resources/
-│           ├── config/
-│           │   └── config.properties   # Application configuration
-│           ├── testdata/
-│           │   ├── LoginData.xlsx      # Login test data
-│           │   └── EmployeeData.xlsx   # Employee test data
-│           └── log4j2.xml              # Logging configuration
-│
-├── reports/                             # Test execution reports
-├── screenshots/                         # Failed test screenshots
-├── logs/                               # Execution logs
-├── testng.xml                          # TestNG suite configuration
-└── pom.xml                             # Maven dependencies
-
+├── src/main/java/
+│   ├── base/
+│   │   ├── BasePage.java          # wait/click/type helpers for all pages
+│   │   └── DriverFactory.java     # Chrome/Firefox/Edge, local or Grid, ThreadLocal driver
+│   ├── pages/                     # LoginPage, DashboardPage, AdminPage, AddLocationPage,
+│   │                              # PIMPage, RecruitmentPage
+│   └── utils/
+│       ├── ConfigReader.java      # config + env files, -D overrides, secrets from env vars
+│       ├── ExcelUtils.java        # Excel reader (Apache POI)
+│       ├── LoggerUtils.java
+│       ├── ScreenshotUtils.java
+│       └── TestDataUtils.java     # unique names, e-mails, employee ids
+├── src/test/java/
+│   ├── base/
+│   │   ├── BaseTest.java          # browser per test, loginAsAdmin()
+│   │   └── TestGroups.java        # "smoke", "regression"
+│   ├── dataproviders/LoginDataProvider.java
+│   ├── listeners/
+│   │   ├── TestListener.java          # logs, screenshot to Allure, Allure environment
+│   │   ├── RetryAnalyzer.java         # re-runs failed tests
+│   │   ├── RetryTransformer.java      # adds RetryAnalyzer to every test
+│   │   └── GroupsFromCommandLine.java # -Dgroups support
+│   └── tests/                     # LoginTests, DashboardTests, AdminTests, PIMTests,
+│                                  # RecruitmentTests, AddLocationTests, AddLocationNegativeTests
+├── src/test/resources/
+│   ├── config/
+│   │   ├── config.properties      # common settings
+│   │   ├── qa.properties          # url, username for qa
+│   │   └── stage.properties       # url, username for stage
+│   ├── testdata/TestData.xlsx     # Login sheet
+│   ├── allure.properties
+│   └── log4j2.xml
+├── testng.xml                     # all tests (default)
+├── smoke.xml                      # smoke group
+├── regression.xml                 # regression group
+├── cross-browser.xml              # smoke tests on Chrome, Firefox and Edge
+├── testng-negative.xml            # Add Location negative tests only
+├── azure-pipelines.yml
+└── .github/workflows/maven-tests.yml
 ```
 
-## 🚀 Features
+## Prerequisites
 
-✅ **Hybrid Framework** - Combines best practices from multiple frameworks  
-✅ **Cross-Browser Testing** - Chrome, Firefox, Edge support  
-✅ **Parallel Execution** - Run tests in parallel using TestNG  
-✅ **Extent Reports** - Beautiful HTML reports with screenshots  
-✅ **Data-Driven** - Excel/JSON based test data management  
-✅ **Keyword-Driven** - Reusable action keywords  
-✅ **Screenshot on Failure** - Automatic screenshot capture  
-✅ **Logging** - Comprehensive Log4j logging  
-✅ **CI/CD Ready** - Easy integration with Jenkins/GitHub Actions  
-
-## 🛠️ Tech Stack
-
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| Java | 11+ | Programming Language |
-| Selenium WebDriver | 4.15.0 | Browser Automation |
-| TestNG | 7.8.0 | Testing Framework |
-| Maven | 3.x | Build Tool |
-| Extent Reports | 5.1.1 | Reporting |
-| Apache POI | 5.2.5 | Excel Operations |
-| Log4j | 2.22.0 | Logging |
-| WebDriverManager | 5.6.2 | Driver Management |
-
-## 📦 Prerequisites
-
-- Java JDK 11 or higher
+- Java 11 or newer
 - Maven 3.6+
-- Chrome/Firefox/Edge browser
-- IDE (IntelliJ IDEA / Eclipse)
+- Chrome (Firefox / Edge only for cross-browser runs). Drivers are downloaded automatically.
 
-## ⚙️ Setup Instructions
+## Credentials
 
-### 1. Clone the Repository
-```bash
-git clone <repository-url>
-cd OrangeHRM-Automation
-```
-
-### 2. Install Dependencies
-```bash
-mvn clean install -DskipTests
-```
-
-### 3. Update Configuration
-Edit `src/test/resources/config/config.properties`:
-```properties
-url=https://opensource-demo.orangehrmlive.com/
-browser=chrome
-headless=false
-timeout=30
-```
-
-### Credentials
-The admin password is **not** stored in `config.properties` or in Git.
+The admin password is **not** stored in any file or in Git.
 Set the environment variable `ORANGEHRM_ADMIN_PASSWORD` before running tests:
 
 ```bash
@@ -123,88 +89,70 @@ export ORANGEHRM_ADMIN_PASSWORD="<password>"
 
 - If it is not set, tests fail at once with a clear message.
 - In Excel test data, write `${ORANGEHRM_ADMIN_PASSWORD}` instead of the real password.
-- Passwords are masked as `********` in the logs.
+- Passwords show as `********` in logs and as masked parameters in Allure.
 - CI: add `ORANGEHRM_ADMIN_PASSWORD` as a secret pipeline variable (Azure) and as a repository secret (GitHub Actions).
 
-### 4. Update Test Data
-- Navigate to `src/test/resources/testdata/`
-- Update `LoginData.xlsx` and `EmployeeData.xlsx` with your test data
+## Running tests
 
-## 🏃 Running Tests
-
-### Run All Tests
 ```bash
-mvn clean test
+mvn clean test                                   # all tests (testng.xml), qa, Chrome
+mvn clean test -DsuiteXmlFile=smoke.xml          # smoke suite
+mvn clean test -DsuiteXmlFile=regression.xml     # regression suite
+mvn clean test -DsuiteXmlFile=cross-browser.xml  # smoke on Chrome, Firefox, Edge
 ```
 
-### Run Specific Test Suite
+Options (combine as needed):
+
+| Option | Meaning | Default |
+|---|---|---|
+| `-Denv=stage` | environment (`qa`, `stage`) | `qa` |
+| `-Dgroups=smoke` | run only these groups (comma separated); overrides the suite's groups | from suite |
+| `-Dbrowser=firefox` | browser for all tests; overrides the suite XML | suite XML, then config |
+| `-Dheadless=true` | no browser window (1920x1080) | `false` |
+| `-Dretry.count=0` | retries for a failed test | `1` |
+| `-Dgrid=true -DgridUrl=http://host:4444` | run on Selenium Grid | local |
+
+Any key from `config.properties` can be overridden with `-Dkey=value`.
+
+## Configuration
+
+- `config.properties`: browser, headless, `timeout` (explicit wait), `page.load.timeout`,
+  `testdata.path`, `retry.count`.
+- `qa.properties` / `stage.properties`: `url`, `valid.username`.
+  `stage.properties` points to the demo site until a stage server exists: change its `url`.
+- Lookup order: `-Dkey` > environment file > `config.properties`.
+  A missing required key stops the run with a message that names the key and the files.
+
+## Reports, screenshots and logs
+
 ```bash
-mvn clean test -DsuiteXmlFile=testng.xml
+mvn allure:serve    # build the report and open it in the browser
+mvn allure:report   # build it into target/site/allure-maven-plugin
 ```
 
-### Run Tests in Specific Browser
-```bash
-mvn clean test -Dbrowser=firefox
-```
+- Raw results: `target/allure-results` (includes `environment.properties`: env, url, browser, Java, OS).
+- Each test shows its steps (`@Step` on page methods), severity, description and feature.
+- On failure: a screenshot is attached to the Allure test and saved in `screenshots/`.
+- Logs: `logs/application.log`, format `time [thread] [test] LEVEL - message`.
+- `@Step` needs the AspectJ agent, which the Surefire `argLine` in `pom.xml` adds.
 
-### Run Tests in Headless Mode
-```bash
-mvn clean test -Dheadless=true
-```
+## Writing a new test
 
-### Run Specific Test Class
-```bash
-mvn clean test -Dtest=LoginTests
-```
+1. Add locators and actions to a page in `src/main/java/pages` (extend `BasePage`, use `By`,
+   put `@Step` on public actions).
+2. Add a test class in `src/test/java/tests` that extends `BaseTest`.
+3. Start with `loginAsAdmin()`, use `getDriver()` for new pages, and `TestDataUtils` for data you create.
+4. Add `groups = {TestGroups.REGRESSION}` (and `TestGroups.SMOKE` for key checks),
+   `@Severity`, `@Description`, and the class to the suite XML files.
+5. Do not store anything in fields of the test class: tests run in parallel.
 
-## Azure DevOps Pipeline
+## CI
 
-The `azure-pipelines.yml` pipeline runs on pushes to `main` and pull requests targeting `main`. It uses Java 11 and headless Chrome to run `mvn clean verify`, then publishes the JUnit-compatible TestNG results and the generated reports, screenshots, and logs as the `test-results` pipeline artifact.
+| Trigger | Suite |
+|---|---|
+| Every push (any branch), PR to `main` | `smoke.xml` |
+| Nightly 02:00 IST (20:30 UTC) on `main` | `regression.xml` |
+| GitHub manual run | choose `smoke.xml`, `regression.xml` or `testng.xml` |
 
-To enable it, create a pipeline in Azure DevOps for this repository and select the existing `azure-pipelines.yml` file. Subsequent pushes to `main` start the pipeline automatically.
-
-## 📊 Test Reports
-
-After test execution, reports are generated in:
-- **Extent Reports**: `reports/ExtentReport.html`
-- **TestNG Reports**: `target/surefire-reports/`
-- **Screenshots**: `screenshots/`
-- **Logs**: `logs/application.log`
-
-## 📝 Writing Tests
-
-### Example Test Class
-```java
-@Test(dataProvider = "loginData", dataProviderClass = DataProviders.class)
-public void testLogin(String username, String password, String expected) {
-    loginPage.login(username, password);
-    Assert.assertEquals(dashboardPage.getDashboardTitle(), expected);
-}
-```
-
-## 🎯 Best Practices Implemented
-
-✅ Separation of concerns (Page Objects, Tests, Utils)  
-✅ DRY principle - No code duplication  
-✅ Descriptive naming conventions  
-✅ Proper exception handling  
-✅ Configurable waits (Explicit waits)  
-✅ Independent test cases  
-✅ Proper test data management  
-✅ Comprehensive logging  
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to branch (`git push origin feature/AmazingFeature`)
-5. Open Pull Request
-
-## 📧 Contact
-
-For queries, contact: your-email@example.com
-
-## 📄 License
-
-This project is licensed under the MIT License.
+Both pipelines run headless Chrome on Java 11 with `-Denv=qa`, build the Allure HTML report
+even when tests fail, and keep the Allure report/results, screenshots and logs as build artifacts.
