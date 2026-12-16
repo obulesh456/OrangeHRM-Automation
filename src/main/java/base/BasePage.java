@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  * Base class for all page objects.
  *
  * Page style used in this framework:
- *   - locators are private final By fields (no PageFactory)
+ *   - locators are private final By fields (no Selenium page factory)
  *   - pages call the helpers below, which all use explicit waits
  *   - no implicit wait and no Thread.sleep anywhere
  */

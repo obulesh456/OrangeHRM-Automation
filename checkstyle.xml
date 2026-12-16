@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+        "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<!--
+    Code rules for the OrangeHRM framework. Runs on every build (Maven validate phase)
+    and fails the build on a violation. Run alone: mvn checkstyle:check
+
+    Two kinds of rules:
+    1. Common Java rules (naming, imports, braces, empty catch blocks, ...)
+    2. Framework rules that keep tests stable and the logs clean
+-->
+<module name="Checker">
+    <property name="charset" value="UTF-8"/>
+    <property name="severity" value="error"/>
+    <property name="fileExtensions" value="java"/>
+
+    <module name="FileTabCharacter"/>
+    <module name="LineLength">
+        <property name="max" value="140"/>
+        <property name="ignorePattern" value="^\s*(import|package) |https?://"/>
+    </module>
+
+    <!-- ===== Framework rules ===== -->
+    <module name="RegexpSingleline">
+        <property name="format" value="Thread\.sleep\s*\("/>
+        <property name="message" value="No Thread.sleep: use an explicit wait (BasePage helpers / WebDriverWait)."/>
+    </module>
+    <module name="RegexpSingleline">
+        <property name="format" value="\.implicitlyWait\s*\("/>
+        <property name="message" value="No implicit wait: it mixes badly with explicit waits."/>
+    </module>
+    <module name="RegexpSingleline">
+        <property name="format" value="\.printStackTrace\s*\("/>
+        <property name="message" value="No printStackTrace: log with LoggerUtils.error(message, exception)."/>
+    </module>
+    <module name="RegexpSingleline">
+        <property name="format" value="System\.(out|err)\.print"/>
+        <property name="message" value="No System.out/err: use LoggerUtils so the line has time, thread and test name."/>
+    </module>
+    <module name="RegexpSingleline">
+        <property name="format" value="\bPageFactory\b|@FindBy\b"/>
+        <property name="message" value="One page style: private final By locators and BasePage helpers, no PageFactory."/>
+    </module>
+
+    <module name="TreeWalker">
+        <!-- imports -->
+        <module name="AvoidStarImport"/>
+        <module name="RedundantImport"/>
+        <module name="UnusedImports"/>
+        <module name="IllegalImport"/>
+
+        <!-- naming -->
+        <module name="PackageName"/>
+        <module name="TypeName"/>
+        <module name="MethodName"/>
+        <module name="MemberName"/>
+        <module name="ParameterName"/>
+        <module name="LocalVariableName"/>
+        <!-- constants in UPPER_CASE; a logger may be called logger or log -->
+        <module name="ConstantName">
+            <property name="format" value="^log(ger)?$|^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$"/>
+        </module>
+        <module name="StaticVariableName"/>
+
+        <!-- blocks and statements -->
+        <module name="NeedBraces"/>
+        <module name="EmptyBlock">
+            <property name="option" value="text"/>
+        </module>
+        <module name="EmptyCatchBlock"/>
+        <module name="AvoidNestedBlocks"/>
+        <module name="OneStatementPerLine"/>
+        <module name="MultipleVariableDeclarations"/>
+        <module name="MissingSwitchDefault"/>
+        <module name="FallThrough"/>
+
+        <!-- common mistakes -->
+        <module name="EqualsHashCode"/>
+        <module name="StringLiteralEquality"/>
+        <module name="SimplifyBooleanExpression"/>
+        <module name="SimplifyBooleanReturn"/>
+        <module name="UpperEll"/>
+        <module name="ModifierOrder"/>
+        <module name="RedundantModifier"/>
+        <module name="ArrayTypeStyle"/>
+    </module>
+</module>

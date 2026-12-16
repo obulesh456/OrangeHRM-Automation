@@ -14,30 +14,23 @@
     <description>Selenium + TestNG UI test framework for OrangeHRM (Page Object Model, data-driven, Allure)</description>
 
     <properties>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
+        <!-- compile against the Java 11 API even on a newer JDK (CI runs Java 11) -->
+        <maven.compiler.release>11</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <selenium.version>4.55.0</selenium.version>
-        <testng.version>7.8.0</testng.version>
-        <poi.version>5.2.5</poi.version>
-        <log4j.version>2.22.0</log4j.version>
-        <allure.version>2.29.1</allure.version>
+        <testng.version>7.12.0</testng.version>
+        <!-- POI 6 needs Java 17 -->
+        <poi.version>5.5.1</poi.version>
+        <log4j.version>2.26.1</log4j.version>
+        <!-- Allure 3 needs Java 17 -->
+        <allure.version>2.35.6</allure.version>
         <!-- AspectJ weaver: needed for Allure @Step (runs as a Java agent in Surefire) -->
-        <aspectj.version>1.9.25</aspectj.version>
+        <aspectj.version>1.9.27</aspectj.version>
+        <commons-io.version>2.22.0</commons-io.version>
+        <!-- Checkstyle 11+ needs Java 17 -->
+        <checkstyle.version>10.26.1</checkstyle.version>
         <suiteXmlFile>testng.xml</suiteXmlFile>
     </properties>
-
-    <dependencyManagement>
-        <dependencies>
-            <!-- POI 5.2.5 needs commons-compress 1.25.0; webdrivermanager would otherwise
-                 pull 1.24.0, which breaks writing .xlsx files (NoSuchMethodError) -->
-            <dependency>
-                <groupId>org.apache.commons</groupId>
-                <artifactId>commons-compress</artifactId>
-                <version>1.25.0</version>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
 
     <dependencies>
         <!-- Selenium WebDriver -->
@@ -97,7 +90,7 @@
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
-            <version>2.15.1</version>
+            <version>${commons-io.version}</version>
         </dependency>
     </dependencies>
 
@@ -106,17 +99,13 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.11.0</version>
-                <configuration>
-                    <source>11</source>
-                    <target>11</target>
-                </configuration>
+                <version>3.16.0</version>
             </plugin>
 
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.2</version>
+                <version>3.7.0</version>
                 <configuration>
                     <!-- AspectJ agent makes Allure @Step work; add-opens is needed on Java 16+ -->
                     <argLine>
@@ -129,13 +118,44 @@
                 </configuration>
             </plugin>
 
+            <!-- Checkstyle: rules in checkstyle.xml; runs in the validate phase,
+                 so every mvn test / compile fails on a violation -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.6.0</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.puppycrawl.tools</groupId>
+                        <artifactId>checkstyle</artifactId>
+                        <version>${checkstyle.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <configLocation>checkstyle.xml</configLocation>
+                    <includeTestSourceDirectory>true</includeTestSourceDirectory>
+                    <consoleOutput>true</consoleOutput>
+                    <failOnViolation>true</failOnViolation>
+                    <violationSeverity>warning</violationSeverity>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>checkstyle</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
             <!-- Allure report: mvn allure:serve (open now) or mvn allure:report (target/site/allure-maven-plugin) -->
             <plugin>
                 <groupId>io.qameta.allure</groupId>
                 <artifactId>allure-maven</artifactId>
-                <version>2.12.0</version>
+                <version>2.18.0</version>
                 <configuration>
-                    <reportVersion>2.29.0</reportVersion>
+                    <reportVersion>2.46.2</reportVersion>
                 </configuration>
             </plugin>
         </plugins>

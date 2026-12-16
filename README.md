@@ -1,7 +1,7 @@
 # OrangeHRM UI Automation Framework
 
 UI test automation for the [OrangeHRM demo](https://opensource-demo.orangehrmlive.com/) with
-**Selenium 4, Java 11, TestNG, Maven and Allure**.
+**Selenium 4.55, Java 11, TestNG 7.12, Maven and Allure 2**.
 
 It covers Login, Dashboard, Admin (users, locations), PIM (employees) and Recruitment (candidates),
 with positive, negative and data-driven (Excel) tests.
@@ -21,6 +21,7 @@ with positive, negative and data-driven (Excel) tests.
 | Test data | Excel (Apache POI) + unique generated data (`TestDataUtils`); everything a test creates is deleted after it (`cleanupAfterTest`) |
 | Reports | Allure only: steps, severity, description, screenshot on failure, environment info |
 | Logs | Log4j2 to console and `logs/`; every line shows thread and test name |
+| Code checks | Checkstyle (`checkstyle.xml`) runs on every build and fails it on a violation: naming, imports, braces, empty catch blocks, and framework rules (no `Thread.sleep`, no implicit wait, no `printStackTrace`, no `System.out`) |
 | CI | Azure Pipelines: smoke on every push, regression nightly |
 
 ## Project structure
@@ -66,6 +67,7 @@ OrangeHRM-Automation/
 ├── cross-browser.xml              # Login + Dashboard smoke tests on Chrome, Firefox and Edge
 ├── testng-negative.xml            # Add Location negative tests only
 ├── docker-compose.yml             # local Selenium Grid: hub + Chrome, Firefox, Edge nodes
+├── checkstyle.xml                 # code rules, checked on every build
 └── azure-pipelines.yml
 ```
 
@@ -75,7 +77,7 @@ OrangeHRM-Automation/
 - Maven 3.6+
 - Chrome (Firefox and Edge only for cross-browser runs).
 - Drivers come from Selenium Manager (built into Selenium): it finds the driver for the installed
-  browser, and downloads a browser that is missing (Firefox here). No WebDriverManager, no driver files.
+  browser, and downloads a browser that is missing (for example Firefox). No WebDriverManager, no driver files.
 - Docker, only for the local Selenium Grid.
 
 ## Credentials
@@ -104,6 +106,7 @@ mvn clean test                                   # all tests (testng.xml), qa, C
 mvn clean test -DsuiteXmlFile=smoke.xml          # smoke suite
 mvn clean test -DsuiteXmlFile=regression.xml     # regression suite
 mvn clean test -DsuiteXmlFile=cross-browser.xml  # Login + Dashboard smoke tests on Chrome, Firefox, Edge
+mvn checkstyle:check                             # code rules only
 ```
 
 Options (combine as needed):

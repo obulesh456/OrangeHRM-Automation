@@ -1,6 +1,11 @@
 package utils;
 
-import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.FormulaEvaluator;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.FileInputStream;
@@ -60,10 +65,14 @@ public class ExcelUtils {
      */
     public String getCellData(int rowNum, int colNum) {
         Row row = sheet.getRow(rowNum);
-        if (row == null) return "";
+        if (row == null) {
+            return "";
+        }
         
         Cell cell = row.getCell(colNum);
-        if (cell == null) return "";
+        if (cell == null) {
+            return "";
+        }
         
         return getCellValueAsString(cell);
     }
@@ -97,7 +106,9 @@ public class ExcelUtils {
         Row headerRow = sheet.getRow(0);
         
         for (int i = 1; i < getRowCount(); i++) {
-            if (isRowEmpty(sheet.getRow(i))) continue;
+            if (isRowEmpty(sheet.getRow(i))) {
+                continue;
+            }
             Map<String, String> rowData = new LinkedHashMap<>();
             for (int j = 0; j < getColumnCount(); j++) {
                 String columnName = getCellValueAsString(headerRow.getCell(j));
@@ -140,9 +151,13 @@ public class ExcelUtils {
      * Check whether a row has no non-blank cells
      */
     private boolean isRowEmpty(Row row) {
-        if (row == null) return true;
+        if (row == null) {
+            return true;
+        }
         for (int j = 0; j < row.getLastCellNum(); j++) {
-            if (!getCellValueAsString(row.getCell(j)).trim().isEmpty()) return false;
+            if (!getCellValueAsString(row.getCell(j)).trim().isEmpty()) {
+                return false;
+            }
         }
         return true;
     }
@@ -154,7 +169,9 @@ public class ExcelUtils {
      * (keeps decimals and evaluates formulas instead of returning the formula text)
      */
     private String getCellValueAsString(Cell cell) {
-        if (cell == null) return "";
+        if (cell == null) {
+            return "";
+        }
         FormulaEvaluator evaluator = workbook.getCreationHelper().createFormulaEvaluator();
         return FORMATTER.formatCellValue(cell, evaluator);
     }
