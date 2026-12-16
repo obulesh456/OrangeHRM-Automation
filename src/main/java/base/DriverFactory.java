@@ -2,6 +2,7 @@ package base;
 
 import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.Capabilities;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -98,7 +99,14 @@ public class DriverFactory {
         getDriver().manage().timeouts().implicitlyWait(
                 Duration.ofSeconds(Long.parseLong(ConfigReader.getProperty("timeout")))
         );
-        getDriver().manage().window().maximize();
+        if (headless) {
+            // maximize() has no real screen in headless mode and shrinks the window
+            // (about 780px wide), which switches OrangeHRM to its mobile layout
+            getDriver().manage().window().setSize(new Dimension(1920, 1080));
+        } else {
+            getDriver().manage().window().maximize();
+        }
+        LoggerUtils.info("Browser window size: " + getDriver().manage().window().getSize());
 
         LoggerUtils.info(browser + " driver initialized successfully");
         return getDriver();
