@@ -67,8 +67,26 @@ public abstract class BasePage {
     /**
      * Click an element once it is clickable. If another element (overlay, toast)
      * covers it, fall back to a JavaScript click and log a warning.
+     * If the page re-renders the element before the click (stale element),
+     * find it again and retry, up to 3 tries.
      */
     protected void click(By locator, String elementName) {
+        final int maxTries = 3;
+        for (int attempt = 1; ; attempt++) {
+            try {
+                clickOnce(locator, elementName);
+                LoggerUtils.info("Clicked on: " + elementName);
+                return;
+            } catch (StaleElementReferenceException e) {
+                if (attempt == maxTries) {
+                    throw e;
+                }
+                LoggerUtils.warn(elementName + " was re-rendered before the click, retrying (" + attempt + ")");
+            }
+        }
+    }
+
+    private void clickOnce(By locator, String elementName) {
         WebElement element = waitForVisible(locator);
         scrollIntoView(element);
         element = waitForClickable(locator);
@@ -78,7 +96,6 @@ public abstract class BasePage {
             LoggerUtils.warn("Normal click on " + elementName + " was intercepted, using JavaScript click");
             ((JavascriptExecutor) driver).executeScript("arguments[0].click();", element);
         }
-        LoggerUtils.info("Clicked on: " + elementName);
     }
 
     /** Type text into a field (logged) */
