@@ -4,7 +4,6 @@ import base.BaseTest;
 import base.TestGroups;
 import com.aventstack.extentreports.Status;
 import org.testng.Assert;
-import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import pages.DashboardPage;
 import pages.LoginPage;
@@ -16,18 +15,18 @@ import utils.ExtentReportManager;
  */
 public class DashboardTests extends BaseTest {
     
-    private DashboardPage dashboardPage;
-    
-    @BeforeMethod
-    public void loginBeforeTest() {
-        LoginPage loginPage = new LoginPage(driver);
+    // Logs in and returns the dashboard. A local variable per test (not a field),
+    // so parallel test methods do not share page objects.
+    private DashboardPage loginToDashboard() {
+        LoginPage loginPage = new LoginPage(getDriver());
         String username = ConfigReader.getProperty("valid.username");
         String password = ConfigReader.getAdminPassword();
-        dashboardPage = loginPage.login(username, password);
+        return loginPage.login(username, password);
     }
     
     @Test(groups = {TestGroups.SMOKE, TestGroups.REGRESSION}, priority = 1, description = "Verify dashboard is displayed after login")
     public void testDashboardDisplay() {
+        DashboardPage dashboardPage = loginToDashboard();
         ExtentReportManager.createTest("Dashboard Display Test", 
             "Verify dashboard is displayed with all elements");
         
@@ -42,6 +41,7 @@ public class DashboardTests extends BaseTest {
     
     @Test(groups = {TestGroups.REGRESSION}, priority = 2, description = "Verify all main menu items are present")
     public void testMainMenuItems() {
+        DashboardPage dashboardPage = loginToDashboard();
         ExtentReportManager.createTest("Main Menu Items Test", 
             "Verify all main navigation menu items are present");
         
@@ -52,6 +52,7 @@ public class DashboardTests extends BaseTest {
     
     @Test(groups = {TestGroups.REGRESSION}, priority = 3, description = "Verify navigation to Admin module")
     public void testNavigateToAdmin() {
+        DashboardPage dashboardPage = loginToDashboard();
         ExtentReportManager.createTest("Navigate to Admin Test", 
             "Verify navigation to Admin module");
         
@@ -64,6 +65,7 @@ public class DashboardTests extends BaseTest {
     
     @Test(groups = {TestGroups.REGRESSION}, priority = 4, description = "Verify navigation to PIM module")
     public void testNavigateToPIM() {
+        DashboardPage dashboardPage = loginToDashboard();
         ExtentReportManager.createTest("Navigate to PIM Test", 
             "Verify navigation to PIM module");
         
@@ -75,6 +77,7 @@ public class DashboardTests extends BaseTest {
     
     @Test(groups = {TestGroups.REGRESSION}, priority = 5, description = "Verify user dropdown displays username")
     public void testUserDropdown() {
+        DashboardPage dashboardPage = loginToDashboard();
         ExtentReportManager.createTest("User Dropdown Test", 
             "Verify user dropdown displays correct username");
         

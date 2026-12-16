@@ -23,7 +23,7 @@ public class LoginTests extends BaseTest {
     public void testValidLogin() {
         ExtentReportManager.createTest("Valid Login Test", "Test login with valid username and password");
         
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
         ExtentReportManager.getTest().log(Status.INFO, "Navigated to login page");
         
         Assert.assertTrue(loginPage.isLoginPageDisplayed(), "Login page should be displayed");
@@ -47,7 +47,7 @@ public class LoginTests extends BaseTest {
     public void testInvalidLogin() {
         ExtentReportManager.createTest("Invalid Login Test", "Test login with invalid credentials");
         
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
         ExtentReportManager.getTest().log(Status.INFO, "Navigated to login page");
         
         loginPage.login("invalidUser", "invalidPass");
@@ -63,7 +63,7 @@ public class LoginTests extends BaseTest {
     public void testEmptyCredentials() {
         ExtentReportManager.createTest("Empty Credentials Test", "Test login with empty username and password");
         
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
         ExtentReportManager.getTest().log(Status.INFO, "Navigated to login page");
         
         loginPage.enterUsername("");
@@ -79,7 +79,7 @@ public class LoginTests extends BaseTest {
     public void testLoginPageElements() {
         ExtentReportManager.createTest("Login Page Elements Test", "Verify all login page elements are present");
         
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
         ExtentReportManager.getTest().log(Status.INFO, "Navigated to login page");
         
         Assert.assertTrue(loginPage.verifyLoginPageElements(), 
@@ -102,7 +102,7 @@ public class LoginTests extends BaseTest {
         ExtentReportManager.getTest().log(Status.INFO, "Test data: username='" + username
                 + "', expected=" + expectedResult);
 
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
         Assert.assertTrue(loginPage.isLoginPageDisplayed(), "Login page should be displayed");
 
         loginPage.enterUsername(username);
@@ -111,7 +111,7 @@ public class LoginTests extends BaseTest {
 
         switch (expectedResult) {
             case "SUCCESS":
-                DashboardPage dashboardPage = new DashboardPage(driver);
+                DashboardPage dashboardPage = new DashboardPage(getDriver());
                 Assert.assertTrue(dashboardPage.isDashboardDisplayed(),
                         testCaseId + ": Dashboard should be displayed after login");
                 Assert.assertEquals(dashboardPage.getDashboardTitle(), expectedMessage,
@@ -140,7 +140,7 @@ public class LoginTests extends BaseTest {
     public void testLogout() {
         ExtentReportManager.createTest("Logout Test", "Test logout functionality");
         
-        LoginPage loginPage = new LoginPage(driver);
+        LoginPage loginPage = new LoginPage(getDriver());
         
         String username = ConfigReader.getProperty("valid.username");
         String password = ConfigReader.getAdminPassword();

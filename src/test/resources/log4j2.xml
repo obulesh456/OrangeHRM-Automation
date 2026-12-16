@@ -2,7 +2,8 @@
 <Configuration status="WARN">
     <Properties>
         <Property name="logPath">logs</Property>
-        <Property name="logPattern">%d{yyyy-MM-dd HH:mm:ss} [%t] %-5level %logger{36} - %msg%n</Property>
+        <!-- [%t] = thread name, [%X{test}] = test method (set in BaseTest), so parallel logs can be told apart -->
+        <Property name="logPattern">%d{yyyy-MM-dd HH:mm:ss} [%t] [%X{test}] %-5level - %msg%n</Property>
     </Properties>
     
     <Appenders>

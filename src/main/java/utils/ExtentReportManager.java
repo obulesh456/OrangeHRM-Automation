@@ -9,18 +9,20 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
- * Utility class for managing Extent Reports
+ * Utility class for managing Extent Reports.
+ * Thread-safe for parallel runs: shared ExtentReports is created and written under a lock,
+ * and each thread keeps its own current test in a ThreadLocal.
  */
 public class ExtentReportManager {
     
-    private static ExtentReports extent;
+    private static volatile ExtentReports extent;
     private static ThreadLocal<ExtentTest> extentTest = new ThreadLocal<>();
     private static final String REPORT_DIR = "reports/";
     
     /**
      * Initialize Extent Report
      */
-    public static void initReport() {
+    public static synchronized void initReport() {
         if (extent == null) {
             String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
             String reportPath = REPORT_DIR + "ExtentReport_" + timestamp + ".html";
@@ -48,7 +50,7 @@ public class ExtentReportManager {
      * @param testName Test name
      * @return ExtentTest instance
      */
-    public static ExtentTest createTest(String testName) {
+    public static synchronized ExtentTest createTest(String testName) {
         ExtentTest test = extent.createTest(testName);
         extentTest.set(test);
         return test;
@@ -60,7 +62,7 @@ public class ExtentReportManager {
      * @param description Test description
      * @return ExtentTest instance
      */
-    public static ExtentTest createTest(String testName, String description) {
+    public static synchronized ExtentTest createTest(String testName, String description) {
         ExtentTest test = extent.createTest(testName, description);
         extentTest.set(test);
         return test;
@@ -77,7 +79,7 @@ public class ExtentReportManager {
     /**
      * Flush and save the report
      */
-    public static void flushReport() {
+    public static synchronized void flushReport() {
         if (extent != null) {
             extent.flush();
             LoggerUtils.info("Extent Report flushed");

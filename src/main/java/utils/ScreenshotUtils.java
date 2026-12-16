@@ -24,7 +24,9 @@ public class ScreenshotUtils {
      * @return screenshot file path
      */
     public static String captureScreenshot(WebDriver driver, String testName) {
-        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+        // millis + thread id: unique even when parallel tests fail at the same second
+        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS").format(new Date())
+                + "_t" + Thread.currentThread().getId();
         String fileName = testName + "_" + timestamp + ".png";
         String filePath = SCREENSHOT_DIR + fileName;
         
