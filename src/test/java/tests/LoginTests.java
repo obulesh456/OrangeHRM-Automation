@@ -2,12 +2,16 @@ package tests;
 
 import base.BaseTest;
 import com.aventstack.extentreports.Status;
+import dataproviders.LoginDataProvider;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import pages.DashboardPage;
 import pages.LoginPage;
 import utils.ConfigReader;
 import utils.ExtentReportManager;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * Test class for Login functionality
@@ -25,7 +29,7 @@ public class LoginTests extends BaseTest {
         ExtentReportManager.getTest().log(Status.PASS, "Login page displayed successfully");
         
         String username = ConfigReader.getProperty("valid.username");
-        String password = ConfigReader.getProperty("valid.password");
+        String password = ConfigReader.getAdminPassword();
         
         DashboardPage dashboardPage = loginPage.login(username, password);
         ExtentReportManager.getTest().log(Status.INFO, "Entered credentials and clicked login");
@@ -89,6 +93,55 @@ public class LoginTests extends BaseTest {
         ExtentReportManager.getTest().log(Status.PASS, "All login page elements verified successfully");
     }
     
+    @Test(priority = 6, description = "Data-driven login using Excel test data",
+          dataProvider = "loginData", dataProviderClass = LoginDataProvider.class)
+    public void testLoginWithExcelData(Map<String, String> data) {
+        String testCaseId = data.get("TestCaseID");
+        String username = data.get("Username");
+        // Excel holds "${ORANGEHRM_ADMIN_PASSWORD}" for the real password; resolve it here
+        // (not in the data provider) so reports show the placeholder, not the password
+        String password = ConfigReader.resolveSecret(data.get("Password"));
+        String expectedResult = data.get("ExpectedResult").trim().toUpperCase();
+        String expectedMessage = data.get("ExpectedMessage");
+
+        ExtentReportManager.createTest("Login (Excel) - " + testCaseId, data.get("Description"));
+        ExtentReportManager.getTest().log(Status.INFO, "Test data: username='" + username
+                + "', expected=" + expectedResult);
+
+        LoginPage loginPage = new LoginPage(driver);
+        Assert.assertTrue(loginPage.isLoginPageDisplayed(), "Login page should be displayed");
+
+        loginPage.enterUsername(username);
+        loginPage.enterPassword(password);
+        loginPage.clickLogin();
+
+        switch (expectedResult) {
+            case "SUCCESS":
+                DashboardPage dashboardPage = new DashboardPage(driver);
+                Assert.assertTrue(dashboardPage.isDashboardDisplayed(),
+                        testCaseId + ": Dashboard should be displayed after login");
+                Assert.assertEquals(dashboardPage.getDashboardTitle(), expectedMessage,
+                        testCaseId + ": Dashboard title should match");
+                break;
+            case "INVALID":
+                String errorMessage = loginPage.getErrorMessage();
+                Assert.assertTrue(errorMessage.contains(expectedMessage),
+                        testCaseId + ": Expected '" + expectedMessage + "' but got '" + errorMessage + "'");
+                break;
+            case "REQUIRED":
+                List<String> fieldErrors = loginPage.getFieldErrorMessages();
+                Assert.assertFalse(fieldErrors.isEmpty(), testCaseId + ": Field validation should be shown");
+                Assert.assertTrue(fieldErrors.stream().allMatch(expectedMessage::equals),
+                        testCaseId + ": Expected '" + expectedMessage + "' but got " + fieldErrors);
+                Assert.assertTrue(loginPage.isLoginPageDisplayed(),
+                        testCaseId + ": Should remain on login page");
+                break;
+            default:
+                Assert.fail(testCaseId + ": Unknown ExpectedResult in Excel: " + expectedResult);
+        }
+        ExtentReportManager.getTest().log(Status.PASS, testCaseId + " passed");
+    }
+
     @Test(priority = 5, description = "Verify successful logout")
     public void testLogout() {
         ExtentReportManager.createTest("Logout Test", "Test logout functionality");
@@ -96,7 +149,7 @@ public class LoginTests extends BaseTest {
         LoginPage loginPage = new LoginPage(driver);
         
         String username = ConfigReader.getProperty("valid.username");
-        String password = ConfigReader.getProperty("valid.password");
+        String password = ConfigReader.getAdminPassword();
         
         DashboardPage dashboardPage = loginPage.login(username, password);
         ExtentReportManager.getTest().log(Status.INFO, "Logged in successfully");

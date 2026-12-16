@@ -1,10 +1,15 @@
 package pages;
 
 import base.BasePage;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import utils.LoggerUtils;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Page Object class for Login Page
@@ -44,7 +49,7 @@ public class LoginPage extends BasePage {
     public DashboardPage login(String username, String password) {
         LoggerUtils.info("Attempting login with username: " + username);
         type(usernameField, username, "Username field");
-        type(passwordField, password, "Password field");
+        typeSecret(passwordField, password, "Password field");
         click(loginButton, "Login button");
         return new DashboardPage(driver);
     }
@@ -62,7 +67,7 @@ public class LoginPage extends BasePage {
      * @param password
      */
     public void enterPassword(String password) {
-        type(passwordField, password, "Password field");
+        typeSecret(passwordField, password, "Password field");
     }
     
     /**
@@ -80,6 +85,21 @@ public class LoginPage extends BasePage {
         return getText(errorMessage, "Error message");
     }
     
+    /**
+     * Get the inline validation messages shown under empty fields (e.g. "Required")
+     * @return list of field error messages
+     */
+    public List<String> getFieldErrorMessages() {
+        By fieldError = By.cssSelector("span.oxd-input-field-error-message");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(fieldError));
+        List<String> messages = new ArrayList<>();
+        for (WebElement element : driver.findElements(fieldError)) {
+            messages.add(element.getText().trim());
+        }
+        LoggerUtils.info("Field error messages: " + messages);
+        return messages;
+    }
+
     /**
      * Check if login page is displayed
      * @return true if login page is displayed

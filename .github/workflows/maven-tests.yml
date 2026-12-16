@@ -22,3 +22,6 @@ jobs:
 
       - name: Run Maven tests
         run: mvn test
+        env:
+          # Repository secret (Settings > Secrets and variables > Actions)
+          ORANGEHRM_ADMIN_PASSWORD: ${{ secrets.ORANGEHRM_ADMIN_PASSWORD }}

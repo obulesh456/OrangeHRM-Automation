@@ -47,6 +47,9 @@ steps:
       mavenVersionOption: Default
     env:
       MAVEN_OPTS: '-Dmaven.repo.local=$(MAVEN_CACHE_FOLDER)'
+      # Secret pipeline variable (Pipelines > Edit > Variables, "Keep this value secret").
+      # Secret variables are not visible to scripts unless mapped here.
+      ORANGEHRM_ADMIN_PASSWORD: $(ORANGEHRM_ADMIN_PASSWORD)
 
   - task: PublishTestResults@2
     displayName: Publish TestNG results

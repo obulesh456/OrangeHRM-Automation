@@ -30,6 +30,10 @@ public class ExcelUtils {
             workbook = new XSSFWorkbook(fis);
             sheet = workbook.getSheet(sheetName);
             fis.close();
+            if (sheet == null) {
+                workbook.close();
+                throw new RuntimeException("Sheet '" + sheetName + "' not found in Excel file: " + filePath);
+            }
             LoggerUtils.info("Excel file loaded: " + filePath + ", Sheet: " + sheetName);
         } catch (IOException e) {
             LoggerUtils.error("Failed to load Excel file: " + e.getMessage());
@@ -93,6 +97,7 @@ public class ExcelUtils {
         Row headerRow = sheet.getRow(0);
         
         for (int i = 1; i < getRowCount(); i++) {
+            if (isRowEmpty(sheet.getRow(i))) continue;
             Map<String, String> rowData = new LinkedHashMap<>();
             for (int j = 0; j < getColumnCount(); j++) {
                 String columnName = getCellValueAsString(headerRow.getCell(j));
@@ -106,26 +111,52 @@ public class ExcelUtils {
     }
     
     /**
-     * Convert cell value to string
+     * Read a sheet as a TestNG data provider array (one Map per row).
+     * Rows whose "Run" column is not "Y" are skipped (rows without a Run column are kept).
+     * The workbook is closed without writing anything back to the file.
+     */
+    public static Object[][] getTestData(String filePath, String sheetName) {
+        ExcelUtils excel = new ExcelUtils(filePath, sheetName);
+        try {
+            List<Map<String, String>> rows = new ArrayList<>();
+            for (Map<String, String> row : excel.getAllData()) {
+                String run = row.get("Run");
+                if (run == null || run.trim().isEmpty() || run.trim().equalsIgnoreCase("Y")) {
+                    rows.add(row);
+                }
+            }
+            Object[][] result = new Object[rows.size()][1];
+            for (int i = 0; i < rows.size(); i++) {
+                result[i][0] = rows.get(i);
+            }
+            LoggerUtils.info("Loaded " + rows.size() + " test data row(s) from sheet: " + sheetName);
+            return result;
+        } finally {
+            excel.closeWithoutSaving();
+        }
+    }
+
+    /**
+     * Check whether a row has no non-blank cells
+     */
+    private boolean isRowEmpty(Row row) {
+        if (row == null) return true;
+        for (int j = 0; j < row.getLastCellNum(); j++) {
+            if (!getCellValueAsString(row.getCell(j)).trim().isEmpty()) return false;
+        }
+        return true;
+    }
+
+    private static final DataFormatter FORMATTER = new DataFormatter();
+
+    /**
+     * Convert cell value to string exactly as Excel displays it
+     * (keeps decimals and evaluates formulas instead of returning the formula text)
      */
     private String getCellValueAsString(Cell cell) {
         if (cell == null) return "";
-        
-        switch (cell.getCellType()) {
-            case STRING:
-                return cell.getStringCellValue();
-            case NUMERIC:
-                if (DateUtil.isCellDateFormatted(cell)) {
-                    return cell.getDateCellValue().toString();
-                }
-                return String.valueOf((long) cell.getNumericCellValue());
-            case BOOLEAN:
-                return String.valueOf(cell.getBooleanCellValue());
-            case FORMULA:
-                return cell.getCellFormula();
-            default:
-                return "";
-        }
+        FormulaEvaluator evaluator = workbook.getCreationHelper().createFormulaEvaluator();
+        return FORMATTER.formatCellValue(cell, evaluator);
     }
     
     /**
@@ -155,6 +186,17 @@ public class ExcelUtils {
             workbook.close();
             fos.close();
             LoggerUtils.info("Excel file saved and closed");
+        } catch (IOException e) {
+            LoggerUtils.error("Failed to close Excel file: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Close workbook without writing changes back to the file
+     */
+    public void closeWithoutSaving() {
+        try {
+            workbook.close();
         } catch (IOException e) {
             LoggerUtils.error("Failed to close Excel file: " + e.getMessage());
         }

@@ -109,6 +109,23 @@ headless=false
 timeout=30
 ```
 
+### Credentials
+The admin password is **not** stored in `config.properties` or in Git.
+Set the environment variable `ORANGEHRM_ADMIN_PASSWORD` before running tests:
+
+```bash
+# PowerShell (current window only)
+$env:ORANGEHRM_ADMIN_PASSWORD = "<password>"
+
+# Git Bash / Linux / macOS
+export ORANGEHRM_ADMIN_PASSWORD="<password>"
+```
+
+- If it is not set, tests fail at once with a clear message.
+- In Excel test data, write `${ORANGEHRM_ADMIN_PASSWORD}` instead of the real password.
+- Passwords are masked as `********` in the logs.
+- CI: add `ORANGEHRM_ADMIN_PASSWORD` as a secret pipeline variable (Azure) and as a repository secret (GitHub Actions).
+
 ### 4. Update Test Data
 - Navigate to `src/test/resources/testdata/`
 - Update `LoginData.xlsx` and `EmployeeData.xlsx` with your test data

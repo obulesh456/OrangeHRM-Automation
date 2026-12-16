@@ -21,7 +21,7 @@ public class AddLocationTest extends BaseTest {
         // 1. Login with valid credentials
         LoginPage loginPage = new LoginPage(driver);
         String username = ConfigReader.getProperty("valid.username");
-        String password = ConfigReader.getProperty("valid.password");
+        String password = ConfigReader.getAdminPassword();
 
         loginPage.login(username, password);
         ExtentReportManager.getTest().log(Status.INFO, "Logged in successfully");
