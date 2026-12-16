@@ -6,6 +6,7 @@
 
     <listeners>
         <listener class-name="listeners.TestListener"/>
+        <listener class-name="listeners.RetryTransformer"/>
     </listeners>
 
     <test name="Add Location Negative Tests">
