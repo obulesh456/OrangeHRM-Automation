@@ -34,7 +34,7 @@ public class ExtentReportManager {
             extent = new ExtentReports();
             extent.attachReporter(sparkReporter);
             extent.setSystemInfo("Application", "OrangeHRM");
-            extent.setSystemInfo("Environment", ConfigReader.getProperty("url"));
+            extent.setSystemInfo("Environment", ConfigReader.getEnvironment() + " (" + ConfigReader.getProperty("url") + ")");
             extent.setSystemInfo("Browser", ConfigReader.getProperty("browser"));
             extent.setSystemInfo("OS", System.getProperty("os.name"));
             extent.setSystemInfo("User", System.getProperty("user.name"));

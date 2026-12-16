@@ -2,55 +2,83 @@ package utils;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Properties;
 
 /**
- * Utility class to read configuration properties
+ * Reads configuration.
+ *
+ * Order (first found wins):
+ *   1. System property, e.g. -Dbrowser=firefox
+ *   2. Environment file config/{env}.properties (env from -Denv, default "qa")
+ *   3. Common file config/config.properties
+ *
+ * Secrets (passwords) are never read from files: see getSecret().
  */
 public class ConfigReader {
-    
+
+    private static final String CONFIG_DIR = "src/test/resources/config/";
+    private static final String COMMON_FILE = CONFIG_DIR + "config.properties";
+    public static final String DEFAULT_ENV = "qa";
+
     private static Properties properties;
-    private static final String CONFIG_FILE_PATH = "src/test/resources/config/config.properties";
-    
+
     /**
-     * Load properties from config file
+     * Load the common config file, then the environment file on top of it
      */
-    public static void loadProperties() {
-        properties = new Properties();
-        try {
-            FileInputStream fis = new FileInputStream(CONFIG_FILE_PATH);
-            properties.load(fis);
-            fis.close();
-            LoggerUtils.info("Configuration properties loaded successfully");
+    public static synchronized void loadProperties() {
+        Properties loaded = new Properties();
+        loadFile(loaded, COMMON_FILE);
+        String envFile = CONFIG_DIR + getEnvironment() + ".properties";
+        loadFile(loaded, envFile);
+        properties = loaded;
+        LoggerUtils.info("Configuration loaded: " + COMMON_FILE + " + " + envFile);
+    }
+
+    private static void loadFile(Properties target, String path) {
+        try (InputStream in = new FileInputStream(path)) {
+            target.load(in);
         } catch (IOException e) {
-            LoggerUtils.error("Failed to load configuration properties: " + e.getMessage());
-            throw new RuntimeException("Failed to load configuration file: " + CONFIG_FILE_PATH);
+            throw new IllegalStateException("Cannot read config file '" + path + "'. "
+                    + "Check the file exists and -Denv is one of: qa, stage.", e);
         }
     }
-    
+
+    /**
+     * Get the environment name from -Denv (default "qa")
+     * @return environment name, for example "qa" or "stage"
+     */
+    public static String getEnvironment() {
+        String env = System.getProperty("env");
+        return (env == null || env.trim().isEmpty()) ? DEFAULT_ENV : env.trim().toLowerCase();
+    }
+
+    private static Properties properties() {
+        if (properties == null) {
+            loadProperties();
+        }
+        return properties;
+    }
+
     /**
      * Get property value by key
      * @param key property key
      * @return property value
      */
     public static String getProperty(String key) {
-        if (properties == null) {
-            loadProperties();
-        }
-        
-        // Check for system property first (allows runtime overrides)
+        // System property first (allows runtime overrides)
         String systemValue = System.getProperty(key);
         if (systemValue != null) {
             return systemValue;
         }
-        
-        String value = properties.getProperty(key);
+
+        String value = properties().getProperty(key);
         if (value == null) {
             LoggerUtils.warn("Property not found: " + key);
         }
         return value;
     }
-    
+
     /**
      * Get property with default value
      * @param key property key
@@ -62,7 +90,7 @@ public class ConfigReader {
         return (value != null) ? value : defaultValue;
     }
 
-    /** Environment variable that holds the admin password (never stored in config.properties) */
+    /** Environment variable that holds the admin password (never stored in config files) */
     public static final String ADMIN_PASSWORD_ENV = "ORANGEHRM_ADMIN_PASSWORD";
 
     /**
@@ -75,7 +103,7 @@ public class ConfigReader {
 
     /**
      * Read a secret (password, token) from an environment variable.
-     * Secrets are never read from config.properties, so they are not committed to Git.
+     * Secrets are never read from config files, so they are not committed to Git.
      * @param envVarName name of the environment variable
      * @return secret value
      * @throws IllegalStateException if the variable is not set
