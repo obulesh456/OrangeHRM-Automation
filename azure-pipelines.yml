@@ -1,3 +1,9 @@
+# OrangeHRM UI tests
+#  - every push (any branch) and PRs to main: smoke suite (smoke.xml)
+#  - every night on main: full regression suite (regression.xml)
+# Always headless Chrome on Java 11, environment qa.
+# Secret pipeline variable needed: ORANGEHRM_ADMIN_PASSWORD (Edit > Variables > Keep this value secret)
+
 trigger:
   branches:
     include:
@@ -8,17 +14,30 @@ pr:
     include:
       - main
 
+schedules:
+  - cron: '30 20 * * *'          # 20:30 UTC = 02:00 IST
+    displayName: Nightly regression
+    branches:
+      include:
+        - main
+    always: true                 # run even if nothing changed
+
 pool:
   vmImage: ubuntu-latest
 
 variables:
   MAVEN_CACHE_FOLDER: $(Pipeline.Workspace)/.m2/repository
+  TEST_ENV: qa
 
 steps:
   - checkout: self
 
-  - script: mkdir -p "$(MAVEN_CACHE_FOLDER)"
-    displayName: Create Maven cache directory
+  - script: |
+      if [ "$(Build.Reason)" = "Schedule" ]; then SUITE=regression.xml; else SUITE=smoke.xml; fi
+      echo "Build reason: $(Build.Reason) -> suite: $SUITE"
+      echo "##vso[task.setvariable variable=SUITE]$SUITE"
+      mkdir -p "$(MAVEN_CACHE_FOLDER)"
+    displayName: Choose suite (nightly = regression, otherwise smoke)
 
   - task: Cache@2
     displayName: Cache Maven dependencies
@@ -36,18 +55,17 @@ steps:
       jdkSourceOption: PreInstalled
 
   - task: Maven@4
-    displayName: Run AddLocationNegativeTest suite
+    displayName: Run UI tests (headless Chrome)
     inputs:
       mavenPomFile: pom.xml
-      goals: clean verify
-      options: '-Dbrowser=chrome -Dheadless=true -DsuiteXmlFile=testng-negative.xml'
+      goals: clean test
+      options: '-B -Denv=$(TEST_ENV) -Dbrowser=chrome -Dheadless=true -DsuiteXmlFile=$(SUITE)'
       publishJUnitResults: false
       javaHomeOption: JDKVersion
       jdkVersionOption: '1.11'
       mavenVersionOption: Default
     env:
       MAVEN_OPTS: '-Dmaven.repo.local=$(MAVEN_CACHE_FOLDER)'
-      # Secret pipeline variable (Pipelines > Edit > Variables, "Keep this value secret").
       # Secret variables are not visible to scripts unless mapped here.
       ORANGEHRM_ADMIN_PASSWORD: $(ORANGEHRM_ADMIN_PASSWORD)
 
@@ -59,24 +77,41 @@ steps:
       testResultsFiles: '**/surefire-reports/TEST-*.xml'
       mergeTestResults: true
       failTaskOnFailedTests: true
-      testRunTitle: OrangeHRM Selenium tests
+      testRunTitle: OrangeHRM $(SUITE)
 
-  - task: CopyFiles@2
-    displayName: Collect test reports and diagnostics
+  - script: mvn -B -Dmaven.repo.local=$(MAVEN_CACHE_FOLDER) allure:report
+    displayName: Build Allure HTML report
     condition: succeededOrFailed()
-    inputs:
-      SourceFolder: $(System.DefaultWorkingDirectory)
-      Contents: |
-        reports/**
-        screenshots/**
-        logs/**
-        target/surefire-reports/**
-      TargetFolder: $(Build.ArtifactStagingDirectory)/test-results
+    continueOnError: true
+
+  - script: mkdir -p target/allure-results target/site/allure-maven-plugin screenshots logs
+    displayName: Make sure artifact folders exist
+    condition: always()
 
   - task: PublishPipelineArtifact@1
-    displayName: Publish test reports and diagnostics
-    condition: succeededOrFailed()
+    displayName: 'Artifact: Allure report (HTML)'
+    condition: always()
     inputs:
-      targetPath: $(Build.ArtifactStagingDirectory)/test-results
-      artifact: test-results
-      publishLocation: pipeline
+      targetPath: target/site/allure-maven-plugin
+      artifact: allure-report-$(System.JobAttempt)
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Artifact: Allure results (raw)'
+    condition: always()
+    inputs:
+      targetPath: target/allure-results
+      artifact: allure-results-$(System.JobAttempt)
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Artifact: screenshots'
+    condition: always()
+    inputs:
+      targetPath: screenshots
+      artifact: screenshots-$(System.JobAttempt)
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Artifact: logs'
+    condition: always()
+    inputs:
+      targetPath: logs
+      artifact: logs-$(System.JobAttempt)
