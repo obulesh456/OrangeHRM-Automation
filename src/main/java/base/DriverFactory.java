@@ -1,6 +1,5 @@
 package base;
 
-import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.Capabilities;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
@@ -21,7 +20,8 @@ import java.time.Duration;
 /**
  * Factory class for WebDriver initialization
  * Supports Chrome, Firefox, and Edge browsers
- * Runs locally by default, or on Selenium Grid with -Dgrid=true
+ * Runs locally by default, or on Selenium Grid with -Dgrid=true.
+ * Drivers (and a missing browser) are resolved by Selenium Manager, built into Selenium.
  */
 public class DriverFactory {
 
@@ -67,7 +67,6 @@ public class DriverFactory {
                 if (useGrid) {
                     driver.set(createRemoteDriver(gridUrl, chromeOptions));
                 } else {
-                    WebDriverManager.chromedriver().setup();
                     driver.set(new ChromeDriver(chromeOptions));
                 }
                 break;
@@ -81,7 +80,6 @@ public class DriverFactory {
                 if (useGrid) {
                     driver.set(createRemoteDriver(gridUrl, firefoxOptions));
                 } else {
-                    WebDriverManager.firefoxdriver().setup();
                     driver.set(new FirefoxDriver(firefoxOptions));
                 }
                 break;
@@ -95,7 +93,6 @@ public class DriverFactory {
                 if (useGrid) {
                     driver.set(createRemoteDriver(gridUrl, edgeOptions));
                 } else {
-                    WebDriverManager.edgedriver().setup();
                     driver.set(new EdgeDriver(edgeOptions));
                 }
                 break;

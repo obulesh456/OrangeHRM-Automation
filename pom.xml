@@ -17,11 +17,10 @@
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <selenium.version>4.15.0</selenium.version>
+        <selenium.version>4.55.0</selenium.version>
         <testng.version>7.8.0</testng.version>
         <poi.version>5.2.5</poi.version>
         <log4j.version>2.22.0</log4j.version>
-        <webdrivermanager.version>5.6.2</webdrivermanager.version>
         <allure.version>2.29.1</allure.version>
         <!-- AspectJ weaver: needed for Allure @Step (runs as a Java agent in Surefire) -->
         <aspectj.version>1.9.25</aspectj.version>
@@ -56,12 +55,6 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- WebDriver Manager -->
-        <dependency>
-            <groupId>io.github.bonigarcia</groupId>
-            <artifactId>webdrivermanager</artifactId>
-            <version>${webdrivermanager.version}</version>
-        </dependency>
 
         <!-- Allure for TestNG (the only report: target/allure-results) -->
         <dependency>
