@@ -21,7 +21,7 @@ with positive, negative and data-driven (Excel) tests.
 | Test data | Excel (Apache POI) + unique generated data (`TestDataUtils`) |
 | Reports | Allure only: steps, severity, description, screenshot on failure, environment info |
 | Logs | Log4j2 to console and `logs/`; every line shows thread and test name |
-| CI | Azure Pipelines and GitHub Actions: smoke on every push, regression nightly |
+| CI | Azure Pipelines: smoke on every push, regression nightly |
 
 ## Project structure
 
@@ -64,8 +64,7 @@ OrangeHRM-Automation/
 ├── regression.xml                 # regression group
 ├── cross-browser.xml              # smoke tests on Chrome, Firefox and Edge
 ├── testng-negative.xml            # Add Location negative tests only
-├── azure-pipelines.yml
-└── .github/workflows/maven-tests.yml
+└── azure-pipelines.yml
 ```
 
 ## Prerequisites
@@ -91,7 +90,7 @@ export ORANGEHRM_ADMIN_PASSWORD="<password>"
 - In Excel test data, write `${ORANGEHRM_ADMIN_PASSWORD}` instead of the real password.
 - Passwords show as `********` in logs and are never stored in Allure results (steps that take a password
   use `Allure.step(...)` without arguments: `@Step` would store every argument, even "masked" ones).
-- CI: add `ORANGEHRM_ADMIN_PASSWORD` as a secret pipeline variable (Azure) and as a repository secret (GitHub Actions).
+- CI: add `ORANGEHRM_ADMIN_PASSWORD` as a secret pipeline variable in Azure Pipelines (Edit > Variables > Keep this value secret).
 
 ## Running tests
 
@@ -147,13 +146,13 @@ mvn allure:report   # build it into target/site/allure-maven-plugin
    `@Severity`, `@Description`, and the class to the suite XML files.
 5. Do not store anything in fields of the test class: tests run in parallel.
 
-## CI
+## CI (Azure Pipelines)
 
 | Trigger | Suite |
 |---|---|
 | Every push (any branch), PR to `main` | `smoke.xml` |
 | Nightly 02:00 IST (20:30 UTC) on `main` | `regression.xml` |
-| GitHub manual run | choose `smoke.xml`, `regression.xml` or `testng.xml` |
 
-Both pipelines run headless Chrome on Java 11 with `-Denv=qa`, build the Allure HTML report
-even when tests fail, and keep the Allure report/results, screenshots and logs as build artifacts.
+The pipeline (`azure-pipelines.yml`) runs headless Chrome on Java 11 with `-Denv=qa`. It builds the
+Allure HTML report even when tests fail, and keeps the Allure report/results, screenshots and logs
+as build artifacts.
