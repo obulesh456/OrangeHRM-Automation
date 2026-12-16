@@ -18,7 +18,7 @@ with positive, negative and data-driven (Excel) tests.
 | Retry | Failed tests re-run `retry.count` times (`RetryAnalyzer` + `RetryTransformer`) |
 | Parallel | `parallel="methods"`, 3 threads; one browser per thread (`ThreadLocal`) |
 | Cross-browser | Chrome, Firefox, Edge; browser from the suite XML (`@Parameters`), local or Selenium Grid |
-| Test data | Excel (Apache POI) + unique generated data (`TestDataUtils`) |
+| Test data | Excel (Apache POI) + unique generated data (`TestDataUtils`); everything a test creates is deleted after it (`cleanupAfterTest`) |
 | Reports | Allure only: steps, severity, description, screenshot on failure, environment info |
 | Logs | Log4j2 to console and `logs/`; every line shows thread and test name |
 | CI | Azure Pipelines: smoke on every push, regression nightly |
@@ -37,11 +37,12 @@ OrangeHRM-Automation/
 │       ├── ConfigReader.java      # config + env files, -D overrides, secrets from env vars
 │       ├── ExcelUtils.java        # Excel reader (Apache POI)
 │       ├── LoggerUtils.java
+│       ├── OrangeHrmApi.java      # OrangeHRM REST API: create test data, delete it after tests
 │       ├── ScreenshotUtils.java
 │       └── TestDataUtils.java     # unique names, e-mails, employee ids
 ├── src/test/java/
 │   ├── base/
-│   │   ├── BaseTest.java          # browser per test, loginAsAdmin()
+│   │   ├── BaseTest.java          # browser per test, loginAsAdmin(), test data clean-up
 │   │   └── TestGroups.java        # "smoke", "regression"
 │   ├── dataproviders/LoginDataProvider.java
 │   ├── listeners/
@@ -62,8 +63,9 @@ OrangeHRM-Automation/
 ├── testng.xml                     # all tests (default)
 ├── smoke.xml                      # smoke group
 ├── regression.xml                 # regression group
-├── cross-browser.xml              # smoke tests on Chrome, Firefox and Edge
+├── cross-browser.xml              # Login + Dashboard smoke tests on Chrome, Firefox and Edge
 ├── testng-negative.xml            # Add Location negative tests only
+├── docker-compose.yml             # local Selenium Grid: hub + Chrome, Firefox, Edge nodes
 └── azure-pipelines.yml
 ```
 
@@ -71,7 +73,10 @@ OrangeHRM-Automation/
 
 - Java 11 or newer
 - Maven 3.6+
-- Chrome (Firefox / Edge only for cross-browser runs). Drivers are downloaded automatically.
+- Chrome (Firefox and Edge only for cross-browser runs).
+- Drivers come from Selenium Manager (built into Selenium): it finds the driver for the installed
+  browser, and downloads a browser that is missing (Firefox here). No WebDriverManager, no driver files.
+- Docker, only for the local Selenium Grid.
 
 ## Credentials
 
@@ -98,7 +103,7 @@ export ORANGEHRM_ADMIN_PASSWORD="<password>"
 mvn clean test                                   # all tests (testng.xml), qa, Chrome
 mvn clean test -DsuiteXmlFile=smoke.xml          # smoke suite
 mvn clean test -DsuiteXmlFile=regression.xml     # regression suite
-mvn clean test -DsuiteXmlFile=cross-browser.xml  # smoke on Chrome, Firefox, Edge
+mvn clean test -DsuiteXmlFile=cross-browser.xml  # Login + Dashboard smoke tests on Chrome, Firefox, Edge
 ```
 
 Options (combine as needed):
@@ -113,6 +118,17 @@ Options (combine as needed):
 | `-Dgrid=true -DgridUrl=http://host:4444` | run on Selenium Grid | local |
 
 Any key from `config.properties` can be overridden with `-Dkey=value`.
+
+### Selenium Grid (Docker)
+
+```bash
+docker compose up -d                                         # hub + Chrome, Firefox, Edge nodes
+mvn clean test -Dgrid=true -DsuiteXmlFile=smoke.xml          # gridUrl defaults to http://localhost:4444
+mvn clean test -Dgrid=true -DsuiteXmlFile=cross-browser.xml
+docker compose down
+```
+
+Grid UI: http://localhost:4444. Image versions in `docker-compose.yml` match the Selenium version in `pom.xml`.
 
 ## Configuration
 
@@ -142,6 +158,8 @@ mvn allure:report   # build it into target/site/allure-maven-plugin
    put `@Step` on public actions).
 2. Add a test class in `src/test/java/tests` that extends `BaseTest`.
 3. Start with `loginAsAdmin()`, use `getDriver()` for new pages, and `TestDataUtils` for data you create.
+   Call `cleanupAfterTest(...)` before each step that creates data, so it is deleted after the test.
+   To set up data quickly, create it through `api()` (OrangeHRM REST API) instead of the UI.
 4. Add `groups = {TestGroups.REGRESSION}` (and `TestGroups.SMOKE` for key checks),
    `@Severity`, `@Description`, and the class to the suite XML files.
 5. Do not store anything in fields of the test class: tests run in parallel.
