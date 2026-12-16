@@ -1,9 +1,8 @@
 package pages;
 
 import base.BasePage;
-import io.qameta.allure.Param;
+import io.qameta.allure.Allure;
 import io.qameta.allure.Step;
-import io.qameta.allure.model.Parameter;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
@@ -53,9 +52,15 @@ public class AdminPage extends BasePage {
      * @param employeeNameHint   text to type in Employee Name; the first suggestion is picked
      * @param status             "Enabled" or "Disabled"
      */
-    @Step("Add system user {username} with role {role}")
     public void addSystemUser(String role, String employeeNameHint, String status,
-                              String username, @Param(name = "password", mode = Parameter.Mode.MASKED) String password) {
+                              String username, String password) {
+        // Allure.step (not @Step) so the password argument is not stored in the report files
+        Allure.step("Add system user " + username + " with role " + role,
+                () -> fillAndSaveSystemUser(role, employeeNameHint, status, username, password));
+    }
+
+    private void fillAndSaveSystemUser(String role, String employeeNameHint, String status,
+                                       String username, String password) {
         clickAdd();
         // wait for the Add User form (the user list page has the same dropdown locators)
         waitForUrlContains("saveSystemUser");

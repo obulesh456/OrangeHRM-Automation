@@ -89,7 +89,8 @@ export ORANGEHRM_ADMIN_PASSWORD="<password>"
 
 - If it is not set, tests fail at once with a clear message.
 - In Excel test data, write `${ORANGEHRM_ADMIN_PASSWORD}` instead of the real password.
-- Passwords show as `********` in logs and as masked parameters in Allure.
+- Passwords show as `********` in logs and are never stored in Allure results (steps that take a password
+  use `Allure.step(...)` without arguments: `@Step` would store every argument, even "masked" ones).
 - CI: add `ORANGEHRM_ADMIN_PASSWORD` as a secret pipeline variable (Azure) and as a repository secret (GitHub Actions).
 
 ## Running tests

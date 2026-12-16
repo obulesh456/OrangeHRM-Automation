@@ -1,9 +1,8 @@
 package pages;
 
 import base.BasePage;
-import io.qameta.allure.Param;
+import io.qameta.allure.Allure;
 import io.qameta.allure.Step;
-import io.qameta.allure.model.Parameter;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import utils.LoggerUtils;
@@ -30,12 +29,15 @@ public class LoginPage extends BasePage {
     /**
      * Log in and return the dashboard
      */
-    @Step("Log in as {username}")
-    public DashboardPage login(String username, @Param(name = "password", mode = Parameter.Mode.MASKED) String password) {
+    public DashboardPage login(String username, String password) {
         LoggerUtils.info("Attempting login with username: " + username);
-        enterUsername(username);
-        enterPassword(password);
-        clickLogin();
+        // Allure.step (not @Step): @Step stores every argument in the report files,
+        // even "masked" ones, so the password would leak into CI artifacts
+        Allure.step("Log in as " + username, () -> {
+            enterUsername(username);
+            enterPassword(password);
+            clickLogin();
+        });
         return new DashboardPage(driver);
     }
 
@@ -44,9 +46,9 @@ public class LoginPage extends BasePage {
         type(usernameField, username, "Username field");
     }
 
-    @Step("Enter password")
-    public void enterPassword(@Param(name = "password", mode = Parameter.Mode.MASKED) String password) {
-        typeSecret(passwordField, password, "Password field");
+    public void enterPassword(String password) {
+        // step without arguments, so the password is not stored in the report
+        Allure.step("Enter password", () -> typeSecret(passwordField, password, "Password field"));
     }
 
     @Step("Click Login")
