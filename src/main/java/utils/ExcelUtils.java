@@ -6,6 +6,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,8 +37,7 @@ public class ExcelUtils {
             }
             LoggerUtils.info("Excel file loaded: " + filePath + ", Sheet: " + sheetName);
         } catch (IOException e) {
-            LoggerUtils.error("Failed to load Excel file: " + e.getMessage());
-            throw new RuntimeException("Failed to open Excel file: " + filePath);
+            throw new UncheckedIOException("Failed to open Excel file: " + filePath, e);
         }
     }
     
@@ -187,7 +187,7 @@ public class ExcelUtils {
             fos.close();
             LoggerUtils.info("Excel file saved and closed");
         } catch (IOException e) {
-            LoggerUtils.error("Failed to close Excel file: " + e.getMessage());
+            throw new UncheckedIOException("Failed to save Excel file: " + filePath, e);
         }
     }
 
@@ -198,7 +198,8 @@ public class ExcelUtils {
         try {
             workbook.close();
         } catch (IOException e) {
-            LoggerUtils.error("Failed to close Excel file: " + e.getMessage());
+            // read-only use: nothing was written, so only log it
+            LoggerUtils.warn("Could not close Excel file " + filePath + ": " + e.getMessage());
         }
     }
 }

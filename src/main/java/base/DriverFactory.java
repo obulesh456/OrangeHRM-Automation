@@ -16,6 +16,7 @@ import utils.LoggerUtils;
 
 import java.net.MalformedURLException;
 import java.net.URI;
+import java.time.Duration;
 
 /**
  * Factory class for WebDriver initialization
@@ -105,6 +106,10 @@ public class DriverFactory {
 
         // No implicit wait: the framework uses explicit waits only (BasePage).
         // Mixing implicit and explicit waits gives unpredictable timeouts.
+        // Page-load timeout: a page that never finishes loading fails the test
+        // instead of hanging the run.
+        getDriver().manage().timeouts().pageLoadTimeout(
+                Duration.ofSeconds(Long.parseLong(ConfigReader.getProperty("page.load.timeout"))));
         if (headless) {
             // maximize() has no real screen in headless mode and shrinks the window
             // (about 780px wide), which switches OrangeHRM to its mobile layout
@@ -146,8 +151,12 @@ public class DriverFactory {
     public static void quitDriver() {
         if (driver.get() != null) {
             LoggerUtils.info("Quitting driver");
-            driver.get().quit();
-            driver.remove();
+            try {
+                driver.get().quit();
+            } finally {
+                // always free this thread's slot, even if quit() fails
+                driver.remove();
+            }
         }
     }
 }

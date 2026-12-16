@@ -61,33 +61,40 @@ public class ConfigReader {
     }
 
     /**
-     * Get property value by key
+     * Get a required property
      * @param key property key
-     * @return property value
+     * @return property value (never null)
+     * @throws IllegalStateException if the key is in no config file and not given with -D
      */
     public static String getProperty(String key) {
-        // System property first (allows runtime overrides)
-        String systemValue = System.getProperty(key);
-        if (systemValue != null) {
-            return systemValue;
-        }
-
-        String value = properties().getProperty(key);
+        String value = findProperty(key);
         if (value == null) {
-            LoggerUtils.warn("Property not found: " + key);
+            throw new IllegalStateException("Missing config key '" + key + "'. Add it to "
+                    + COMMON_FILE + " or " + CONFIG_DIR + getEnvironment() + ".properties"
+                    + ", or pass -D" + key + "=...");
         }
         return value;
     }
 
     /**
-     * Get property with default value
+     * Get an optional property
      * @param key property key
-     * @param defaultValue default value if key not found
+     * @param defaultValue value to use when the key is not set anywhere
      * @return property value or default
      */
     public static String getProperty(String key, String defaultValue) {
-        String value = getProperty(key);
+        String value = findProperty(key);
         return (value != null) ? value : defaultValue;
+    }
+
+    /** System property first (runtime override), then the loaded files; null if not found */
+    private static String findProperty(String key) {
+        String systemValue = System.getProperty(key);
+        if (systemValue != null) {
+            return systemValue;
+        }
+        String value = properties().getProperty(key);
+        return value == null ? null : value.trim();
     }
 
     /** Environment variable that holds the admin password (never stored in config files) */
