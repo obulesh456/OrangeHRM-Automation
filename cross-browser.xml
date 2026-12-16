@@ -4,7 +4,7 @@
      Each <test> passes its own "browser" parameter to BaseTest (@Parameters).
      The browsers must be installed (or use Selenium Grid: -Dgrid=true).
      Run: mvn test -DsuiteXmlFile=cross-browser.xml -->
-<suite name="OrangeHRM Cross-Browser Suite" verbose="1" parallel="tests" thread-count="3">
+<suite name="OrangeHRM Cross-Browser Suite" verbose="1" configfailurepolicy="continue" parallel="tests" thread-count="3">
 
     <listeners>
         <listener class-name="listeners.TestListener"/>

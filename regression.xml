@@ -2,7 +2,7 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 <!-- Regression suite: runs only tests in the "regression" group.
      Run: mvn test -DsuiteXmlFile=regression.xml -->
-<suite name="OrangeHRM Regression Suite" verbose="1" parallel="methods" thread-count="3">
+<suite name="OrangeHRM Regression Suite" verbose="1" configfailurepolicy="continue" parallel="methods" thread-count="3">
 
     <!-- Browser for this suite (read by BaseTest with @Parameters). -Dbrowser=... overrides it. -->
     <parameter name="browser" value="chrome"/>
